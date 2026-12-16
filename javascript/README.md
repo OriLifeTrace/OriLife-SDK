@@ -19,7 +19,9 @@ Runs on browsers, Node 18+, Deno, Bun and Cloudflare Workers. No dependencies.
 ## Thirty seconds
 
 ```bash
-npm install @orilife/sdk
+# not yet on npm; install from a clone of this repository
+git clone https://github.com/OriLifeTrace/OriLife-SDK.git
+npm install ./OriLife-SDK/javascript
 ```
 
 ```js
