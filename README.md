@@ -25,8 +25,10 @@ farmers. Field names, decision values and status codes are English/ASCII and sta
 
 **Python** — no third-party dependencies, Python 3.9+:
 
+Not yet published to PyPI; install from source:
+
 ```bash
-pip install orilife
+pip install "git+https://github.com/OriLifeTrace/OriLife-SDK.git#subdirectory=python"
 ```
 
 ```python
@@ -47,8 +49,11 @@ print(out["decision"], out.get("tree_id"), out.get("name"))
 
 **JavaScript** — browsers, Node 18+, Deno, Bun, Cloudflare Workers:
 
+Not yet published to npm; install from a clone of this repository:
+
 ```bash
-npm install @orilife/sdk
+git clone https://github.com/OriLifeTrace/OriLife-SDK.git
+npm install ./OriLife-SDK/javascript
 ```
 
 ```js

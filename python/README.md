@@ -18,7 +18,8 @@ Python 3.9 or newer. No dependencies.
 ## Thirty seconds
 
 ```bash
-pip install orilife
+# not yet on PyPI; install from source
+pip install "git+https://github.com/OriLifeTrace/OriLife-SDK.git#subdirectory=python"
 ```
 
 ```python
