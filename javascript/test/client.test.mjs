@@ -137,8 +137,59 @@ test('supports() reads the endpoint index once and answers from memory afterward
 });
 
 test('a server with no endpoint index answers false instead of throwing', async () => {
-  const { c } = quietClient([[404, { ok: false, error: 'no such thing' }]]);
+  const { c, f } = quietClient([[404, { ok: false, error: 'no such thing' }], [200, { ok: true }]]);
   assert.equal(await c.supports('/api/identify/auto'), false);
+  assert.equal(await c.supports('/api/identify'), false);
+  assert.deepEqual(f.seen.map((s) => s.url), ['https://x.test/api', 'https://x.test/api/health']);
+});
+
+// Hashes as Core pins them in `test_health_route_hashes.py`; computing them here from the formula
+// would only check the formula against itself.
+const HASH_GET_HEALTH = '1ddf9cfe5e3fa162';
+const HASH_POST_IDENTIFY = '3dd9442da1a11f70';
+const POINTER = { scheme: 'sha256-hex16', index: '/api/health/routes', count: 2, digest: 'x' };
+const HASH_INDEX = { ok: true, count: 2, digest: 'x', hashes: [HASH_GET_HEALTH, HASH_POST_IDENTIFY] };
+
+test('supports() falls back to the hash index when the listing is for admins only', async () => {
+  const { c, f } = quietClient([
+    [404, { detail: 'Not Found' }], [200, { ok: true, routes: POINTER }], [200, HASH_INDEX],
+  ]);
+  assert.equal(await c.supports('/api/identify'), true);
+  assert.equal(await c.supports('api/health/'), true);
+  assert.equal(await c.supports('/api/identify/auto'), false);
+  assert.deepEqual(f.seen.map((s) => s.url),
+    ['https://x.test/api', 'https://x.test/api/health', 'https://x.test/api/health/routes']);
+  await c.supports('/api/identify');
+  assert.equal(f.seen.length, 3, 'the hash index was fetched more than once');
+});
+
+test('supports() ignores a hash scheme it cannot compute', async () => {
+  const { c, f } = quietClient([
+    [404, { detail: 'Not Found' }], [200, { ok: true, routes: { ...POINTER, scheme: 'sha3-hex16' } }],
+  ]);
+  assert.equal(await c.supports('/api/identify'), false);
+  assert.equal(f.seen.length, 2, 'an index in an unknown scheme must not even be fetched');
+});
+
+for (const index of ['//elsewhere.test/routes', 'https://elsewhere.test/routes', 'api/health/routes', 42]) {
+  test(`supports() follows the pointer only on the same server (${index})`, async () => {
+    const { c, f } = quietClient([
+      [404, { detail: 'Not Found' }], [200, { ok: true, routes: { ...POINTER, index } }],
+    ]);
+    assert.equal(await c.supports('/api/identify'), false);
+    assert.equal(f.seen.length, 2);
+  });
+}
+
+test('supports() caches nothing when the hash index never answered', async () => {
+  const f = fakeFetch([
+    [404, { detail: 'Not Found' }], [200, { ok: true, routes: POINTER }], [503, { detail: 'busy' }],
+    [404, { detail: 'Not Found' }], [200, { ok: true, routes: POINTER }], [200, HASH_INDEX],
+  ]);
+  const c = new Client('https://x.test', { fetch: f, maxRetries: 0 });
+  await assert.rejects(() => c.supports('/api/identify'), errors.ServerError);
+  assert.equal(c._declaredPaths, null, 'a failed index read must leave the client unasked');
+  assert.equal(await c.supports('/api/identify'), true);
 });
 
 test('supports() compares paths the way the server declares them', async () => {

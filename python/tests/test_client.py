@@ -494,9 +494,64 @@ def test_a_server_without_a_listing_answers_no_instead_of_raising(server):
     """An old server has no `/api` at all. "I cannot ask" and "the answer is no" lead to the same
     decision here: do not call that endpoint."""
     SCRIPT.append((404, {"detail": "Not Found"}, {}))
+    SCRIPT.append((200, {"ok": True}, {}))          # `/api/health` with no hash index either
     c = _logged_in(server)
     assert c.supports("/api/identify/auto") is False
-    assert len(SEEN) == 1, "a 404 answer must be remembered too, not asked again"
+    assert c.supports("/api/identify") is False
+    assert [_path(i) for i in range(len(SEEN))] == ["/api", "/api/health"], \
+        "a 404 answer must be remembered too, not asked again"
+
+
+# Hashes as Core pins them in `test_health_route_hashes.py`; computing them here from the
+# formula would only check the formula against itself.
+_HASH_GET_HEALTH = "1ddf9cfe5e3fa162"
+_HASH_POST_IDENTIFY = "3dd9442da1a11f70"
+_HEALTH = {"ok": True, "routes": {"scheme": "sha256-hex16", "index": "/api/health/routes",
+                                  "count": 2, "digest": "x"}}
+_INDEX = {"ok": True, "count": 2, "digest": "x",
+          "hashes": [_HASH_GET_HEALTH, _HASH_POST_IDENTIFY]}
+
+
+def test_supports_falls_back_to_the_hash_index_when_the_listing_is_for_admins_only(server):
+    """Production keeps `/api` for admins, so an app token gets 404 there. The public health
+    answer points to the hash index, and that is enough to answer yes or no."""
+    SCRIPT.extend([(404, {"detail": "Not Found"}, {}), (200, _HEALTH, {}), (200, _INDEX, {})])
+    c = _logged_in(server)
+    assert c.supports("/api/identify") is True
+    assert c.supports("api/health/") is True
+    assert c.supports("/api/identify/auto") is False
+    assert [_path(i) for i in range(len(SEEN))] == ["/api", "/api/health", "/api/health/routes"]
+    c.supports("/api/identify")
+    assert len(SEEN) == 3, "the hash index was fetched more than once"
+
+
+def test_supports_ignores_a_hash_scheme_it_cannot_compute(server):
+    health = {"ok": True, "routes": dict(_HEALTH["routes"], scheme="sha3-hex16")}
+    SCRIPT.extend([(404, {"detail": "Not Found"}, {}), (200, health, {})])
+    c = _logged_in(server)
+    assert c.supports("/api/identify") is False
+    assert len(SEEN) == 2, "an index in an unknown scheme must not even be fetched"
+
+
+@pytest.mark.parametrize("index", ["//elsewhere.test/routes", "https://elsewhere.test/routes",
+                                   "api/health/routes", 42])
+def test_supports_follows_the_pointer_only_on_the_same_server(server, index):
+    health = {"ok": True, "routes": dict(_HEALTH["routes"], index=index)}
+    SCRIPT.extend([(404, {"detail": "Not Found"}, {}), (200, health, {})])
+    c = _logged_in(server)
+    assert c.supports("/api/identify") is False
+    assert len(SEEN) == 2
+
+
+def test_supports_caches_nothing_when_the_hash_index_never_answered(server):
+    SCRIPT.extend([(404, {"detail": "Not Found"}, {}), (200, _HEALTH, {}),
+                   (503, {"detail": "busy"}, {})])
+    c = _logged_in(server)
+    with pytest.raises(errors.ServerError):
+        c.supports("/api/identify")
+    assert c._declared_paths is None, "a failed index read must leave the client unasked"
+    SCRIPT.extend([(404, {"detail": "Not Found"}, {}), (200, _HEALTH, {}), (200, _INDEX, {})])
+    assert c.supports("/api/identify") is True
 
 
 def test_a_missing_endpoint_raises_instead_of_quietly_using_another_one(server):

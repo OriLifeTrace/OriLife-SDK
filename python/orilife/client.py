@@ -25,6 +25,7 @@ Three things this client does for you that hand-written code forgets:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 import urllib.error
@@ -40,6 +41,15 @@ __all__ = ["Client", "DEFAULT_BASE_URL", "CONTRACT_VERSION"]
 
 DEFAULT_BASE_URL = "https://api.orilife.io"
 _USER_AGENT = "orilife-sdk-python/1.0"
+
+# The hash index the server publishes at `/api/health/routes`: each route is
+# `sha256("VERB /path").hexdigest()[:16]`, the path written as the server declares it.
+ROUTE_HASH_SCHEME = "sha256-hex16"
+_ROUTE_VERBS = ("GET", "POST", "PUT", "PATCH", "DELETE")
+
+
+def _route_hash(verb: str, path: str) -> str:
+    return hashlib.sha256(f"{verb} {path}".encode("utf-8")).hexdigest()[:16]
 
 # Endpoints that can be called again without creating another record. Everything else is retried
 # only when the failure is a 429 or a 5xx — in those two cases the server has said outright that
@@ -73,6 +83,9 @@ class Client(GeneratedMethods):
         self.user_agent = user_agent
         # Filled in by the first call to `supports()`; `None` means "not asked yet".
         self._declared_paths: Optional[frozenset] = None
+        # Same first call, for a server that keeps `/api` for its admins: the hash index that
+        # `/api/health` points to, one `sha256("VERB /path")[:16]` per route.
+        self._route_hashes: frozenset = frozenset()
 
     # ── transport ──────────────────────────────────────────────────────────────────────────
 
@@ -166,9 +179,12 @@ class Client(GeneratedMethods):
         """Does this server declare `path` (for example `"/api/identify/auto"`)?
 
         Reads `GET /api` ONCE per client and remembers the answer, so calling this in a loop costs
-        one request in total. A server that does not serve `/api` at all answers 404, and then
-        this returns False rather than raising — "I cannot ask" and "the answer is no" lead to the
-        same decision here: do not call that endpoint.
+        one request in total. A server that keeps `/api` for its admins answers 404 to everyone
+        else; then this follows the `routes` pointer in the public `GET /api/health` to the hash
+        index (`GET /api/health/routes`) and checks the path against it, two requests in total,
+        still once per client. A server that serves neither answers False rather than raising:
+        "I cannot ask" and "the answer is no" lead to the same decision here, do not call that
+        endpoint.
 
         Compare against paths exactly as the server declares them, templates included:
         `supports("/api/farm/{farm_id}")` is True, `supports("/api/farm/abc123")` is not.
@@ -177,15 +193,20 @@ class Client(GeneratedMethods):
         was never answered, and nothing is cached, so a later call asks again.
         """
         if self._declared_paths is None:
+            hashes: frozenset = frozenset()
             try:
                 data = self.request("GET", "/api")
             except NotFoundError:
-                self._declared_paths = frozenset()
+                paths: frozenset = frozenset()
+                hashes = self._read_route_hashes()
             else:
                 routes = data.get("routes") if isinstance(data, dict) else None
-                self._declared_paths = frozenset(
+                paths = frozenset(
                     str(r["path"]) for r in (routes or [])
                     if isinstance(r, dict) and r.get("path"))
+            # Both assigned together, after every request has answered: a failure half way
+            # leaves the client in "not asked yet".
+            self._declared_paths, self._route_hashes = paths, hashes
         wanted = (path or "").strip().split("?", 1)[0]
         if not wanted:
             return False
@@ -193,4 +214,26 @@ class Client(GeneratedMethods):
             wanted = "/" + wanted
         if len(wanted) > 1:
             wanted = wanted.rstrip("/")
-        return wanted in self._declared_paths
+        if wanted in self._declared_paths:
+            return True
+        return any(_route_hash(verb, wanted) in self._route_hashes for verb in _ROUTE_VERBS)
+
+    def _read_route_hashes(self) -> frozenset:
+        """The hash index `/api/health` points to; empty when the server publishes none.
+
+        Only a same-origin path is followed (`/...`, not `//host/...` or a full URL), and only the
+        scheme this client knows how to compute: an index it cannot compare against is the same
+        as no index."""
+        health = self.request("GET", "/api/health")
+        pointer = health.get("routes") if isinstance(health, dict) else None
+        if not isinstance(pointer, dict) or pointer.get("scheme") != ROUTE_HASH_SCHEME:
+            return frozenset()
+        index = pointer.get("index")
+        if not isinstance(index, str) or not index.startswith("/") or index.startswith("//"):
+            return frozenset()
+        try:
+            body = self.request("GET", index)
+        except NotFoundError:
+            return frozenset()
+        listed = body.get("hashes") if isinstance(body, dict) else None
+        return frozenset(h for h in (listed or []) if isinstance(h, str))

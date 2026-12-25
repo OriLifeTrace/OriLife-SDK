@@ -9,7 +9,7 @@ anyone else needs to **verify** what OriLife says without having to trust OriLif
 ```
 Base URL   https://api.orilife.io
 Docs       https://api.orilife.io/docs   ·   https://api.orilife.io/openapi.json
-Endpoints  https://api.orilife.io/api    ·   the index this SDK reads for supports()
+Endpoints  https://api.orilife.io/api    ·   admin-only; supports() then reads /api/health/routes
 ```
 
 Runs on browsers, Node 18+, Deno, Bun and Cloudflare Workers. No dependencies.
@@ -59,7 +59,8 @@ if (await client.supports('/api/identify/auto')) {
 }
 ```
 
-`supports()` reads the endpoint index at `GET /api` once, then answers from memory.
+`supports()` reads the endpoint index at `GET /api` once, then answers from memory. When that index
+is admin-only (404), it reads the route hash index that `GET /api/health` points to instead.
 
 ---
 

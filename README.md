@@ -12,8 +12,13 @@ Two things live in this repository:
 
 ```
 Base URL      https://api.orilife.io
-Endpoint list https://api.orilife.io/api          (also: /docs, /openapi.json)
+Health        https://api.orilife.io/api/health
+Method list   contract/METHODS.md in this repository
 ```
+
+`/api`, `/docs` and `/openapi.json` are open to administrators only on `api.orilife.io`; everyone
+else gets 404, the same answer as a path that does not exist. The method list for clients is the
+contract in this repository, not the server's live specification.
 
 Interface text returned by the API (`message`, `error`) is written in Vietnamese, for Vietnamese
 farmers. Field names, decision values and status codes are English/ASCII and stable. See
@@ -216,15 +221,20 @@ table (`magic_tasks`).
 | Flowers, processed goods | — | — | **No route yet** |
 
 Do not hard-code this table. Ask the server instead: `GET /api/health` returns a `features` list
-generated from the server's real routing table, and `GET /api` lists every endpoint it actually
-serves. A hand-copied capability list is correct for about one day.
+(coarse names such as `identify`, `fruit`, `animal`) generated from the server's real routing
+table. A hand-copied capability list is correct for about one day.
 
 ---
 
 ## Ask before you call: `supports()`
 
 Some endpoints exist only on servers that ship them. The SDK reads `GET /api` once, remembers it,
-and answers offline afterwards:
+and answers offline afterwards. On api.orilife.io `GET /api` is admin-only and answers 404 to
+everyone else; the SDK then follows the `routes` pointer in the public `GET /api/health` to the
+hash index at `GET /api/health/routes` (one `sha256("VERB /path")` cut to 16 hex characters per
+route) and answers from that, still once per client. A server that publishes neither makes
+`supports()` return False for every path: code guarded by it takes the fallback branch, which is
+safe but skips newer endpoints.
 
 ```python
 if client.supports("/api/identify/auto"):
@@ -313,8 +323,8 @@ token **must** travel in the `Authorization: Bearer` header.
 
 | For machines | |
 |---|---|
-| `GET /api` | Every endpoint this server serves, with methods and one-line summaries |
-| `GET /openapi.json` | Full specification; client generators accept it |
+| `GET /api` | Every endpoint this server serves, with methods and one-line summaries. Administrators only on `api.orilife.io` (404 for everyone else) |
+| `GET /openapi.json` | Full specification; client generators accept it. Administrators only on `api.orilife.io` (404 for everyone else); use `contract/methods.json` instead |
 | `GET /.well-known/orilife.json` | Service descriptor — only on servers that ship it |
 | `GET /llms.txt` | One-page map for language agents — only on servers that ship it |
 
@@ -333,7 +343,8 @@ contract/            one source of truth, machine-readable — everything else i
   METHODS.md           human-readable method map — GENERATED, do not edit
 tools/
   generate.py          contract -> client code in both languages   (offline; --check in CI)
-  check_server_drift.py  contract vs the live /openapi.json        (needs network; three states)
+  check_server_drift.py  contract vs the live server               (needs network; three states;
+                         reads /openapi.json, else the public hash list /api/health/routes)
 python/orilife/      transport, errors, verifier + _generated.py
 javascript/src/      transport, errors, verifier + generated.js
 ```
