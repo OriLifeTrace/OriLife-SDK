@@ -99,7 +99,8 @@ else:
 ```
 
 `supports()` reads the server's endpoint listing once per client and remembers it, so calling it
-in a loop costs one request in total.
+in a loop costs one request in total. When the listing is admin-only (404), it reads the route
+hash index that `GET /api/health` points to instead: two requests, still once per client.
 
 ---
 
@@ -145,7 +146,7 @@ least two character classes, not in the common-password list. A token lives 12 h
 |---|---|
 | `health()` | `GET /api/health` |
 | `endpoints()` | `GET /api` |
-| `supports(path)` | reads `GET /api` once, then answers from memory |
+| `supports(path)` | reads `GET /api` once (or, when that is 404, the hash index `GET /api/health` points to), then answers from memory |
 | `describe()` | `GET /.well-known/orilife.json` |
 | `species_catalog()` | `GET /api/species/catalog` |
 | `resolve(code)` | `GET /api/resolve/{code}` |

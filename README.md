@@ -230,9 +230,11 @@ table. A hand-copied capability list is correct for about one day.
 
 Some endpoints exist only on servers that ship them. The SDK reads `GET /api` once, remembers it,
 and answers offline afterwards. On api.orilife.io `GET /api` is admin-only and answers 404 to
-everyone else, so `supports()` returns False for every path there: code guarded by it takes the
-fallback branch, which is safe but skips newer endpoints. Use the `features` list of
-`GET /api/health` when you need to know what that server offers.
+everyone else; the SDK then follows the `routes` pointer in the public `GET /api/health` to the
+hash index at `GET /api/health/routes` (one `sha256("VERB /path")` cut to 16 hex characters per
+route) and answers from that, still once per client. A server that publishes neither makes
+`supports()` return False for every path: code guarded by it takes the fallback branch, which is
+safe but skips newer endpoints.
 
 ```python
 if client.supports("/api/identify/auto"):

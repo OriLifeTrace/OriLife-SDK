@@ -25,10 +25,17 @@
  */
 import { NetworkError, NotFoundError, RateLimitedError, ServerError, fromResponse } from './errors.js';
 import { CONTRACT_VERSION, GeneratedMethods } from './generated.js';
+import { sha256 } from './hash.js';
 import { toBlob } from './wire.js';
 
 export const DEFAULT_BASE_URL = 'https://api.orilife.io';
 export { CONTRACT_VERSION };
+
+// The hash index the server publishes at `/api/health/routes`: each route is
+// `sha256('VERB /path')` cut to 16 hex characters, the path written as the server declares it.
+export const ROUTE_HASH_SCHEME = 'sha256-hex16';
+const ROUTE_VERBS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+const routeHash = async (verb, path) => (await sha256(`${verb} ${path}`)).slice(0, 16);
 
 const IDEMPOTENT = new Set(['GET', 'HEAD']);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -46,6 +53,9 @@ export class Client extends GeneratedMethods {
     this.maxRetries = opts.maxRetries ?? 2;
     this._fetch = opts.fetch || ((...a) => globalThis.fetch(...a));
     this._declaredPaths = null;   // the endpoint index, read once by supports()
+    // Same first call, for a server that keeps `/api` for its admins: the hash index that
+    // `/api/health` points to.
+    this._routeHashes = new Set();
   }
 
   headers(extra) {
@@ -140,9 +150,11 @@ export class Client extends GeneratedMethods {
    * Does this server declare `path` (for example `'/api/identify/auto'`)?
    *
    * Reads `GET /api` ONCE per client and remembers the answer, so calling this in a loop costs one
-   * request in total. A server that does not serve `/api` at all answers 404, and then this returns
-   * false instead of throwing — "I cannot ask" and "the answer is no" lead to the same decision
-   * here: do not call that endpoint.
+   * request in total. A server that keeps `/api` for its admins answers 404 to everyone else; then
+   * this follows the `routes` pointer in the public `GET /api/health` to the hash index
+   * (`GET /api/health/routes`) and checks the path against it, two requests in total, still once
+   * per client. A server that serves neither answers false instead of throwing: "I cannot ask" and
+   * "the answer is no" lead to the same decision here, do not call that endpoint.
    *
    * Compare against paths exactly as the server declares them, templates included:
    * `supports('/api/farm/{farm_id}')` is true, `supports('/api/farm/abc123')` is not.
@@ -152,21 +164,52 @@ export class Client extends GeneratedMethods {
    */
   async supports(path) {
     if (this._declaredPaths === null) {
+      let paths = new Set();
+      let hashes = new Set();
       try {
         const data = await this.request('GET', '/api');
         const routes = (data && Array.isArray(data.routes)) ? data.routes : [];
-        this._declaredPaths = new Set(
-          routes.filter((r) => r && r.path).map((r) => String(r.path)),
-        );
+        paths = new Set(routes.filter((r) => r && r.path).map((r) => String(r.path)));
       } catch (e) {
         if (!(e instanceof NotFoundError)) throw e;
-        this._declaredPaths = new Set();
+        hashes = await this._readRouteHashes();
       }
+      // Both assigned together, after every request has answered: a failure half way leaves the
+      // client in "not asked yet".
+      this._declaredPaths = paths;
+      this._routeHashes = hashes;
     }
     let wanted = String(path || '').trim().split('?')[0];
     if (!wanted) return false;
     if (!wanted.startsWith('/')) wanted = `/${wanted}`;
     if (wanted.length > 1) wanted = wanted.replace(/\/+$/, '');
-    return this._declaredPaths.has(wanted);
+    if (this._declaredPaths.has(wanted)) return true;
+    if (this._routeHashes.size === 0) return false;
+    for (const verb of ROUTE_VERBS) {
+      if (this._routeHashes.has(await routeHash(verb, wanted))) return true;
+    }
+    return false;
+  }
+
+  /**
+   * The hash index `/api/health` points to; empty when the server publishes none. Only a
+   * same-origin path is followed (`/...`, not `//host/...` or a full URL), and only the scheme this
+   * client knows how to compute: an index it cannot compare against is the same as no index.
+   */
+  async _readRouteHashes() {
+    const health = await this.request('GET', '/api/health');
+    const pointer = health && typeof health === 'object' ? health.routes : null;
+    if (!pointer || typeof pointer !== 'object' || pointer.scheme !== ROUTE_HASH_SCHEME) return new Set();
+    const index = pointer.index;
+    if (typeof index !== 'string' || !index.startsWith('/') || index.startsWith('//')) return new Set();
+    let body;
+    try {
+      body = await this.request('GET', index);
+    } catch (e) {
+      if (!(e instanceof NotFoundError)) throw e;
+      return new Set();
+    }
+    const listed = body && Array.isArray(body.hashes) ? body.hashes : [];
+    return new Set(listed.filter((h) => typeof h === 'string'));
   }
 }
