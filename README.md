@@ -341,8 +341,8 @@ contract/            one source of truth, machine-readable — everything else i
   METHODS.md           human-readable method map — GENERATED, do not edit
 tools/
   generate.py          contract -> client code in both languages   (offline; --check in CI)
-  check_server_drift.py  contract vs the live /openapi.json        (needs network; three states;
-                         UNMEASURABLE against api.orilife.io, where that path is admin-only)
+  check_server_drift.py  contract vs the live server               (needs network; three states;
+                         reads /openapi.json, else the public hash list /api/health/routes)
 python/orilife/      transport, errors, verifier + _generated.py
 javascript/src/      transport, errors, verifier + generated.js
 ```

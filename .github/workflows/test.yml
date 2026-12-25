@@ -83,7 +83,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Compare contract/methods.json with /openapi.json
+      - name: Compare contract/methods.json with the endpoints the server serves
         run: |
           set +e
           python3 tools/check_server_drift.py
@@ -95,6 +95,6 @@ jobs:
             echo "::error::DRIFT — the contract declares an endpoint the server does not serve. See the log."
             exit 1
           else
-            echo "::warning::UNMEASURABLE — /openapi.json could not be fetched. This gate did NOT run this time; do not read it as 'nothing drifted'."
+            echo "::warning::UNMEASURABLE — neither /openapi.json nor /api/health/routes could be used. This gate did NOT run this time; do not read it as 'nothing drifted'."
             exit 1
           fi
