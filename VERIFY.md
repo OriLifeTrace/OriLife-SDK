@@ -17,7 +17,7 @@ it is repeating its own testimony.
 | Has this record been altered since it was anchored? | Re-hash the record, compare with the number on chain | Nobody |
 | Is this image really the image in the record? | Re-hash the image bytes, compare with `sha256` in the record | Nobody |
 | Does this event belong to the anchored history? | Merkle audit path | Nobody |
-| Was this event part of a batch anchored in one transaction? | Batch proof, compared with the root and the leaf count on chain | Nobody |
+| Was this event part of a batch anchored in one transaction? | Batch proof, compared with the root and the leaf count on chain | The anchoring service named by its token in [step 6](#step-6--check-an-event-anchored-in-a-batch) |
 | Does the record accurately describe the real tree? | — | **Cannot be settled by cryptography** |
 
 The last row is the real boundary, and it is better said out loud than discovered later. A hash
@@ -254,12 +254,37 @@ tree over them, and write a single root on chain. The owner of an event gets its
 }
 ```
 
-While the batch is still waiting to be anchored the endpoint answers `409` with
-`anchor_proof.pending`; ask again later.
+When there is no proof to give, the `code` field says why:
 
-**First, read two numbers off the chain.** Open `root_tx` on an explorer and look at the output that
-carries the anchor token and an **inline datum**. On the transactions sent so far it is output 0; go
-by the datum, not by the position. The datum is a map with integer keys:
+| Status | `code` | Meaning |
+|---|---|---|
+| `409` | `anchor_proof.pending` | The batch is still waiting to be anchored. Ask again later |
+| `409` | `anchor_proof.lot_failed` | The batch was turned down. Nothing was anchored, and waiting will not change it |
+| `404` | `anchor_proof.not_found` | The event is not in any batch: it was anchored alone (label 1456), not anchored at all, erased since, or is not yours |
+
+**First, make sure it is the genuine anchor.** Anybody can send a transaction of their own with a
+datum that looks exactly like this one, and a proof built for it passes every hash check. What they
+cannot do is move the anchor token. There is one of it, and it moves only with the anchoring
+service's signatures. So open `root_tx` on an explorer **of the network below** and find the output
+that holds this token:
+
+| Network | Policy id | Asset name (hex) | In use since |
+|---|---|---|---|
+| Preprod | `0f7fe611c2eb2ea7a2fa79042139d03825bcab44cc6716a92a1f2681` | `c538c30559eec51761d38e0274af6c07db589eefca5dc9b7e2a070e7` | 2027-01-02 |
+
+No such token in the transaction means the proof is worth nothing, whatever the function below says.
+Take the token from this table and not from the proof or from whoever handed it to you. Batches are
+anchored on Preprod, a test network, and no mainnet token exists yet: until a row for mainnet appears
+here, a batch proof that points at mainnet is not ours. If the token is ever replaced, a new row is
+added and the old one stays, because old batches keep the old token.
+
+Know the limit of this check. OriLife is not the only project that uses this anchoring service, and
+the transaction does not say whose batch it carries. The token tells you that the service sealed this
+root, at that time, and that nobody can change it since. That the event is OriLife's own rests on
+where you got the proof: fetch it from `api.orilife.io`.
+
+**Then read two numbers off that same output.** On the transactions sent so far it is output 0; go by
+the token, not by the position. Its **inline datum** is a map with integer keys:
 
 | Key | Meaning |
 |---|---|
@@ -285,8 +310,10 @@ verify.verifyAnchorProof(proof, rootFromChain, leafCountFromChain);
 
 **By hand.** All hashes are SHA3-256, and `||` joins raw bytes, not hex text:
 
-1. `event_canonical` must be the canonical JSON (step 3) of `event`. This ties what you read to what
-   was hashed.
+1. Serialise `event` as canonical JSON (step 3). The result must equal `event_canonical` letter for
+   letter. This ties what you read to what was hashed. Do not parse `event_canonical` and compare the
+   two objects: a key written twice would slip through. Refuse an event holding a fraction or an
+   integer above 2^53 - 1, which languages print differently. The server writes neither.
 2. `record_hash` = hash of `event_canonical` as UTF-8.
 3. `leaf_hash` = hash of `0x00 || salt || record_hash`.
 4. Write `leaf_count` in binary. Each `1` bit is one complete tree of that many leaves, tallest
@@ -322,6 +349,7 @@ Failure is a diagnosis, not a verdict. Read it in this order:
 | Hash differs only for **old** records | You are hashing with `sha3-256` where the record calls for `blake2b` with a 32-byte output |
 | Hash differs by a **whole different value** every run | Your JSON library is reordering keys, adding a space after `:`, or escaping non-ASCII characters |
 | The audit path does not fold to the root | You started from a hex string instead of the record, or you swapped the meaning of `side` |
+| A batch proof passes but `root_tx` does not hold the anchor token | It is not an OriLife anchor. Somebody anchored a root of their own |
 | A batch proof fails although every field looks right | The root or the leaf count was read from a different transaction than `root_tx`, or `event` was edited after the proof was fetched |
 
 `summarize()` separates the first two cases for you through its `missing_fields` field. Any tool
@@ -382,6 +410,10 @@ already out in the world.
 `contract/vectors.json` is generated from the code running on the OriLife server: entity codes,
 a full record with its hash, a legacy-era record with its legacy hash, and batch proofs of several
 shapes. Both the Python and the JavaScript implementations are checked against it.
+
+Each batch case carries `expected`, and most of them are `false`. Events in them have the
+shape the server writes, with made-up contents. Two kinds are put together by hand, because the
+server does not produce them: the cases whose name starts with `hand-built`, and those that start with `wrong`.
 
 Two independent implementations agreeing on one set of vectors is far stronger evidence than one
 implementation grading its own homework: a bug has to appear identically in both languages to get

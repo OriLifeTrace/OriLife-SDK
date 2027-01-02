@@ -65,6 +65,7 @@ record = json.load(open("downloaded-record.json"))   # from anywhere
 onchain = "3f0a…"                                    # read off a block explorer
 
 verify.verify_record(record, onchain)   # True means nobody has touched this record
+verify.verify_anchor_proof(proof, root, n)  # an event anchored in a batch; read VERIFY.md, step 6, first
 ```
 
 The JavaScript package computes the same numbers, and both are checked against one set of vectors

@@ -178,6 +178,20 @@ function integer(value, low, high) {
   return value;
 }
 
+/**
+ * Throw unless every JSON reader turns this value back into the same text. Fractions, integers above
+ * 2^53 - 1 and broken UTF-16 are printed differently from one language to the next, so a proof
+ * holding one would pass for one checker and fail for another.
+ */
+function sameEverywhere(value) {
+  if (typeof value === 'string') encodeURIComponent(value); // throws on a lone surrogate
+  else if (value !== null && typeof value === 'object') {
+    for (const [key, item] of Object.entries(value)) { sameEverywhere(key); sameEverywhere(item); }
+  } else if (value !== null && typeof value !== 'boolean') {
+    integer(value, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER);
+  }
+}
+
 /** SHA3-256 of a tag byte followed by the given blocks, as hex. */
 function tagged(tag, ...blocks) {
   const out = new Uint8Array(1 + blocks.reduce((n, b) => n + b.length, 0));
@@ -196,22 +210,27 @@ function tagged(tag, ...blocks) {
  * proof against itself. The leaf count matters as much as the root, because it fixes the shape of
  * the tree and therefore which position the event is allowed to claim.
  *
+ * This function does NOT look at who wrote the transaction. Anybody can put a root of their own on
+ * chain. Before you believe true, check that the output you read carries the anchor token listed in
+ * VERIFY.md, step 6, on the network listed there.
+ *
  * Any malformed, missing or inconsistent field gives false, never an exception.
  */
 export function verifyAnchorProof(proof, anchoredRoot, anchoredLeafCount) {
   try {
     if (proof.rule !== ANCHOR_PROOF_RULE) return false;
-    const canonical = proof.event_canonical;
-    // `event` is for reading, `event_canonical` is what was hashed. If the two disagree, someone is
-    // showing one thing and proving another.
-    if (typeof canonical !== 'string'
-        || canonicalJson(JSON.parse(canonical)) !== canonicalJson(proof.event)) return false;
-    encodeURIComponent(canonical); // throws on a lone surrogate, which TextEncoder silently replaces
-    const record = sha3_256(utf8(canonical));
+    // `event` is for reading, `event_canonical` is what was hashed. Serialise the one and compare it
+    // with the other letter by letter: parsing the text instead would let a repeated key or a stray
+    // space through, and then someone could show one thing and prove another.
+    sameEverywhere(proof.event);
+    const text = canonicalJson(proof.event);
+    if (text !== proof.event_canonical) return false;
+    const record = sha3_256(utf8(text));
     if (record !== proof.record_hash) return false;
 
     const count = integer(proof.leaf_count, 1, Number.MAX_SAFE_INTEGER);
-    if (count !== anchoredLeafCount) return false;
+    // Cardano libraries hand integers out as BigInt.
+    if (count !== (typeof anchoredLeafCount === 'bigint' ? Number(anchoredLeafCount) : anchoredLeafCount)) return false;
     let at = integer(proof.leaf_index, 0, count - 1);
     // Every 1 bit of the leaf count is one complete tree, tallest first. Walk them to find the one
     // this leaf falls in; `at` becomes its position inside that tree. Plain arithmetic rather than

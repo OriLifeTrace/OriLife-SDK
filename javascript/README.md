@@ -85,6 +85,7 @@ const record = await (await fetch('record.json')).json();   // from wherever you
 const onchain = '3f0a…';                                     // read off a block explorer
 
 verify.verifyRecord(record, onchain);   // true means nobody has touched this record
+verify.verifyAnchorProof(proof, root, n);  // an event anchored in a batch; read VERIFY.md, step 6, first
 ```
 
 The same arithmetic runs in Python, and both are checked against the **same** vector set generated

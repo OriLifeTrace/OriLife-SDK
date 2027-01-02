@@ -148,11 +148,19 @@ def _build(event, salt, claimed=None):
     }, root
 
 
-def test_batch_proofs_from_the_server_verify():
-    assert len(V["anchor_proofs"]) >= 8
+def test_every_batch_case_gives_the_expected_answer():
+    answers = [case["expected"] for case in V["anchor_proofs"]]
+    assert answers.count(True) >= 9 and answers.count(False) >= 17
     for case in V["anchor_proofs"]:
         assert verify.verify_anchor_proof(
-            case["proof"], case["anchored_root"], case["anchored_leaf_count"]) is True, case["name"]
+            case["proof"], case["anchored_root"], case["anchored_leaf_count"]) is case["expected"], case["name"]
+
+
+def test_batch_event_holding_what_json_does_not_have_is_refused():
+    """NaN and a float that looks whole exist in Python but not in the text another reader gets."""
+    for value in (float("nan"), float("inf"), 1.0, -0.0, {1: "x"}, (1,)):
+        proof, root = _build({"n": value}, bytes(32))
+        assert verify.verify_anchor_proof(proof, root, 1) is False, value
 
 
 def test_batch_root_copied_from_an_explorer_may_be_upper_case_or_padded():
@@ -231,8 +239,12 @@ def test_batch_proof_refuses_a_root_built_over_the_wrong_shape():
 
 def test_batch_proof_garbage_returns_false_instead_of_raising():
     deep = "[" * 200_000 + "]" * 200_000
+    nested: list = []
+    for _ in range(200_000):
+        nested = [nested]
     for junk in (None, [], "x", 7, {}, dict(_seven()[0], event_canonical=deep),
-                 dict(_seven()[0], event_canonical="{"), dict(_seven()[0], event_canonical=None)):
+                 dict(_seven()[0], event_canonical="{"), dict(_seven()[0], event_canonical=None),
+                 dict(_seven()[0], event=nested)):
         assert verify.verify_anchor_proof(junk, "0" * 64, 7) is False
 
 

@@ -215,6 +215,24 @@ def _integer(value: Any, low: int, high: int) -> int:
     return value
 
 
+def _same_everywhere(value: Any) -> None:
+    """Raise unless every JSON reader turns this value back into the same text.
+
+    Fractions, NaN and integers above 2^53 - 1 are printed differently from one language to the
+    next, so a proof holding one would pass for one checker and fail for another.
+    """
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise ValueError("expected text keys")
+            _same_everywhere(item)
+    elif isinstance(value, list):
+        for item in value:
+            _same_everywhere(item)
+    elif value is not None and not isinstance(value, (str, bool)):
+        _integer(value, -_MAX_SAFE_INTEGER, _MAX_SAFE_INTEGER)
+
+
 def _sha3(*parts: bytes) -> bytes:
     return hashlib.sha3_256(b"".join(parts)).digest()
 
@@ -228,18 +246,23 @@ def verify_anchor_proof(proof: dict, anchored_root: str, anchored_leaf_count: in
     only checks the proof against itself. The leaf count matters as much as the root, because it
     fixes the shape of the tree and therefore which position the event is allowed to claim.
 
+    This function does NOT look at who wrote the transaction. Anybody can put a root of their own on
+    chain. Before you believe True, check that the output you read carries the anchor token listed in
+    VERIFY.md, step 6, on the network listed there.
+
     Any malformed, missing or inconsistent field gives False, never an exception.
     """
     try:
         if proof["rule"] != ANCHOR_PROOF_RULE:
             return False
-        canonical = proof["event_canonical"]
-        # `event` is for reading, `event_canonical` is what was hashed. If the two disagree, someone
-        # is showing one thing and proving another.
-        if (not isinstance(canonical, str)
-                or canonical_json(json.loads(canonical)) != canonical_json(proof["event"])):
+        # `event` is for reading, `event_canonical` is what was hashed. Serialise the one and compare
+        # it with the other letter by letter: parsing the text instead would let a repeated key or a
+        # stray space through, and then someone could show one thing and prove another.
+        _same_everywhere(proof["event"])
+        text = canonical_json(proof["event"])
+        if text != proof["event_canonical"].encode("utf-8"):
             return False
-        record = _sha3(canonical.encode("utf-8"))
+        record = _sha3(text)
         if record != _bytes32(proof["record_hash"]):
             return False
 

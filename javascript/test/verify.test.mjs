@@ -115,10 +115,24 @@ function buildProof(event, claimed = event, text = verify.canonicalJson(event)) 
   }, root, 1];
 }
 
-test('batch proofs from the server verify', () => {
-  assert.ok(V.anchor_proofs.length >= 8);
+test('every batch case gives the expected answer', () => {
+  const count = (answer) => V.anchor_proofs.filter((c) => c.expected === answer).length;
+  assert.ok(count(true) >= 9 && count(false) >= 17);
   for (const c of V.anchor_proofs) {
-    assert.equal(verify.verifyAnchorProof(c.proof, c.anchored_root, c.anchored_leaf_count), true, c.name);
+    assert.equal(verify.verifyAnchorProof(c.proof, c.anchored_root, c.anchored_leaf_count), c.expected, c.name);
+  }
+});
+
+test('the leaf count on chain may be a BigInt, and is still compared exactly', () => {
+  const [proof, root, count] = batchCase();
+  assert.equal(verify.verifyAnchorProof(proof, root, BigInt(count)), true);
+  assert.equal(verify.verifyAnchorProof(proof, root, BigInt(count) + 1n), false);
+});
+
+test('a batch event holding what JSON does not have is refused', () => {
+  // NaN serialises to null and an undefined value drops its key, so each text below does agree.
+  for (const [event, text] of [[{ n: NaN }, '{"n":null}'], [{ n: undefined }, '{}'], [{ n: 1n }, '{"n":1}']]) {
+    assert.equal(verify.verifyAnchorProof(...buildProof(event, event, text)), false, text);
   }
 });
 
@@ -181,8 +195,11 @@ test('a batch proof refuses a root built over the wrong shape', () => {
 test('a junk batch proof returns false instead of throwing', () => {
   const [proof] = batchCase();
   const deep = '['.repeat(200000) + ']'.repeat(200000);
+  let nested = [];
+  for (let i = 0; i < 200000; i += 1) nested = [nested];
   for (const junk of [null, undefined, [], 'x', 7, {}, { ...proof, event_canonical: deep },
-    { ...proof, event_canonical: '{' }, { ...proof, event_canonical: null }]) {
+    { ...proof, event_canonical: '{' }, { ...proof, event_canonical: null },
+    { ...proof, event: nested }]) {
     assert.equal(verify.verifyAnchorProof(junk, '0'.repeat(64), 7), false);
   }
 });
