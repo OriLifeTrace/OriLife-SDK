@@ -9,6 +9,8 @@ Runs offline. No network, no dependencies, no server needed.
 """
 from __future__ import annotations
 
+import copy
+import hashlib
 import os
 import sys
 
@@ -120,8 +122,130 @@ def test_content_id_helper_refuses_to_guess():
 
 
 def test_sha256_helper_is_the_plain_one():
-    import hashlib
     assert verify.sha256_of(b"abc") == hashlib.sha256(b"abc").hexdigest()
+
+
+def _seven(name="leaf 5 of 7"):
+    """A fresh copy of one batch proof, with the two values that were anchored for it."""
+    case = next(c for c in V["anchor_proofs"] if c["name"] == name)
+    return copy.deepcopy(case["proof"]), case["anchored_root"], case["anchored_leaf_count"]
+
+
+def _build(event, salt, claimed=None):
+    """A proof for a batch of one, built here from the written rule. `claimed` is what is displayed."""
+    def h(*parts):
+        return hashlib.sha3_256(b"".join(parts)).digest()
+
+    text = verify.canonical_json(event).decode("utf-8")
+    record = h(text.encode("utf-8"))
+    leaf = h(b"\x00", salt, record)
+    root = h(b"\x02", (1).to_bytes(4, "big"), leaf).hex()
+    return {
+        "rule": verify.ANCHOR_PROOF_RULE, "event": event if claimed is None else claimed,
+        "event_canonical": text, "record_hash": record.hex(), "salt": salt.hex(),
+        "leaf_hash": leaf.hex(), "leaf_index": 0, "leaf_count": 1, "peak_index": 0,
+        "path": [], "peaks": [leaf.hex()], "merkle_root": root,
+    }, root
+
+
+def test_every_batch_case_gives_the_expected_answer():
+    answers = [case["expected"] for case in V["anchor_proofs"]]
+    assert answers.count(True) >= 9 and answers.count(False) >= 17
+    for case in V["anchor_proofs"]:
+        assert verify.verify_anchor_proof(
+            case["proof"], case["anchored_root"], case["anchored_leaf_count"]) is case["expected"], case["name"]
+
+
+def test_batch_event_holding_what_json_does_not_have_is_refused():
+    """NaN and a float that looks whole exist in Python but not in the text another reader gets."""
+    for value in (float("nan"), float("inf"), 1.0, -0.0, {1: "x"}, (1,)):
+        proof, root = _build({"n": value}, bytes(32))
+        assert verify.verify_anchor_proof(proof, root, 1) is False, value
+
+
+def test_batch_root_copied_from_an_explorer_may_be_upper_case_or_padded():
+    proof, root, count = _seven()
+    assert verify.verify_anchor_proof(proof, f"  {root.upper()}\n", count) is True
+
+
+def test_batch_proof_is_held_against_the_chain_not_against_itself():
+    """A proof that agrees with itself is easy to make. Only the two anchored values settle it."""
+    proof, root, count = _seven()
+    other = V["anchor_proofs"][0]["anchored_root"]
+    assert verify.verify_anchor_proof(proof, other, count) is False
+    for wrong in (count - 1, count + 1, 0, str(count), None, True):
+        assert verify.verify_anchor_proof(proof, root, wrong) is False, wrong
+    for wrong in (None, "", root[:-1], root + "0", 7):
+        assert verify.verify_anchor_proof(proof, wrong, count) is False, wrong
+
+
+def test_batch_proof_breaks_when_any_field_is_altered():
+    flip = lambda h: ("0" if h[0] != "0" else "1") + h[1:]  # noqa: E731
+    for field in ("record_hash", "salt", "leaf_hash", "merkle_root"):
+        proof, root, count = _seven()
+        proof[field] = flip(proof[field])
+        assert verify.verify_anchor_proof(proof, root, count) is False, field
+    for i in range(3):
+        proof, root, count = _seven()
+        proof["peaks"][i] = flip(proof["peaks"][i])
+        assert verify.verify_anchor_proof(proof, root, count) is False, f"peaks[{i}]"
+    for field, value in (("rule", "other"), ("leaf_index", 4), ("leaf_index", 7), ("leaf_index", -1),
+                         ("leaf_index", 5.0), ("leaf_count", 6), ("peak_index", 0), ("peak_index", True),
+                         ("path", []), ("path", None), ("peaks", "x"), ("event", {})):
+        proof, root, count = _seven()
+        proof[field] = value
+        assert verify.verify_anchor_proof(proof, root, count) is False, (field, value)
+    good = _seven()[0]["path"][0]["sibling"]
+    for field, value in (("sibling", "0" * 64), ("sibling", "zz"), ("sibling", good + "\n"), ("direction", 0),
+                         ("direction", True)):
+        proof, root, count = _seven()
+        proof["path"][0][field] = value
+        assert verify.verify_anchor_proof(proof, root, count) is False, (field, value)
+    proof, root, count = _seven()
+    proof["path"].append(proof["path"][0])
+    assert verify.verify_anchor_proof(proof, root, count) is False
+    for field in list(_seven()[0]):
+        if field in ("anchor_mode", "event_id"):        # labels, not evidence
+            continue
+        proof, root, count = _seven()
+        del proof[field]
+        assert verify.verify_anchor_proof(proof, root, count) is False, f"without {field}"
+
+
+def test_batch_proof_ties_the_displayed_event_to_the_hashed_text():
+    """Showing one event while proving another has to fail, even when every hash is right."""
+    salt = bytes(range(32))
+    honest, root = _build({"kind": "care", "note": "bón phân"}, salt)
+    assert verify.verify_anchor_proof(honest, root, 1) is True
+    swapped, root = _build({"kind": "care", "note": "bón phân"}, salt, claimed={"kind": "harvest"})
+    assert verify.verify_anchor_proof(swapped, root, 1) is False
+
+
+def test_batch_proof_refuses_a_root_built_over_the_wrong_shape():
+    """Here the anchored root really is the hash of these peaks, so every hash agrees. Only the shape
+    that the leaf count dictates is broken, which is what a dishonest batch builder would try."""
+    leaf = bytes.fromhex(_build({"kind": "care"}, bytes(32))[0]["leaf_hash"])
+
+    def anchored_over(*peaks):
+        return hashlib.sha3_256(b"\x02" + len(peaks).to_bytes(4, "big") + b"".join(peaks)).hexdigest()
+
+    short = _build({"kind": "care"}, bytes(32))[0]          # four leaves claimed, no path to climb
+    short.update(leaf_count=4)
+    assert verify.verify_anchor_proof(short, short["merkle_root"], 4) is False
+    extra = _build({"kind": "care"}, bytes(32))[0]          # one leaf claimed, two trees shown
+    extra.update(peaks=[leaf.hex(), "ab" * 32], merkle_root=anchored_over(leaf, b"\xab" * 32))
+    assert verify.verify_anchor_proof(extra, extra["merkle_root"], 1) is False
+
+
+def test_batch_proof_garbage_returns_false_instead_of_raising():
+    deep = "[" * 200_000 + "]" * 200_000
+    nested: list = []
+    for _ in range(200_000):
+        nested = [nested]
+    for junk in (None, [], "x", 7, {}, dict(_seven()[0], event_canonical=deep),
+                 dict(_seven()[0], event_canonical="{"), dict(_seven()[0], event_canonical=None),
+                 dict(_seven()[0], event=nested)):
+        assert verify.verify_anchor_proof(junk, "0" * 64, 7) is False
 
 
 def test_the_verifier_touches_no_network(monkeypatch):
@@ -143,3 +267,4 @@ def test_the_verifier_touches_no_network(monkeypatch):
     assert verify.record_hash(V["record"]) == V["record_hash_sha3_256"]
     assert verify.verify_record(V["record"], V["record_hash_sha3_256"]) is True
     assert verify.summarize(V["record"], V["record_hash_sha3_256"])["hash_matches"] is True
+    assert verify.verify_anchor_proof(*_seven()) is True

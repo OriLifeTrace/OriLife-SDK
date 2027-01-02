@@ -1,4 +1,1313 @@
 {
+  "anchor_proofs": [
+    {
+      "anchored_leaf_count": 1,
+      "anchored_root": "4de33e30a36bb4f37cd8b0f915357dd014ff95b14e6e13b5baef1f53e5228ccd",
+      "expected": true,
+      "name": "leaf 0 of 1",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000000",
+          "en": "tree",
+          "h": "dc12b52272348f77470952ce4c992d89a6fea20457c54b467f7b7cc61a9c64b2",
+          "k": "observe",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000000\",\"en\":\"tree\",\"h\":\"dc12b52272348f77470952ce4c992d89a6fea20457c54b467f7b7cc61a9c64b2\",\"k\":\"observe\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-0",
+        "leaf_count": 1,
+        "leaf_hash": "049f991222894f096269e968f0c31ead09d4db729818fb6f57d61fc256c377d5",
+        "leaf_index": 0,
+        "merkle_root": "4de33e30a36bb4f37cd8b0f915357dd014ff95b14e6e13b5baef1f53e5228ccd",
+        "path": [],
+        "peak_index": 0,
+        "peaks": [
+          "049f991222894f096269e968f0c31ead09d4db729818fb6f57d61fc256c377d5"
+        ],
+        "record_hash": "73112c9dfe80293c5f9ad6c7ec9a8f9dc344b334bceac0311f7f147f9d51bb11",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "f1726c91b8c845da8bbf8e22abc7ee893be437d5ddae7edbde5af65fae3de790"
+      }
+    },
+    {
+      "anchored_leaf_count": 3,
+      "anchored_root": "8365bcae4b48d5d926e220d1d854f71c12965cddaf84c941e46db9743d0faf6f",
+      "expected": true,
+      "name": "leaf 1 of 3",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000001",
+          "en": "tree",
+          "h": "262c0df51f67623e97e2e2d7c5bd6fb3d438655551444a1f3eef1d328a8d0f5a",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000001\",\"en\":\"tree\",\"h\":\"262c0df51f67623e97e2e2d7c5bd6fb3d438655551444a1f3eef1d328a8d0f5a\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-1",
+        "leaf_count": 3,
+        "leaf_hash": "576b66d780472b4e12d14ae2d1e48162e077e1aa64da3f27e26f7eed561c728a",
+        "leaf_index": 1,
+        "merkle_root": "8365bcae4b48d5d926e220d1d854f71c12965cddaf84c941e46db9743d0faf6f",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "049f991222894f096269e968f0c31ead09d4db729818fb6f57d61fc256c377d5"
+          }
+        ],
+        "peak_index": 0,
+        "peaks": [
+          "68e7df921b9ec1ab0f8ba0ef61b241e5eab09839a9ba600b6b5f33dd223ee77f",
+          "ae4880cf4301f0fec301a5adc7779ef68e356ea04a8f5548f5cc4c07a8fee51e"
+        ],
+        "record_hash": "eae605b6d27973ca7eac213e78ae4c1c42fe562e09ad6677a0ba6b25928373ac",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "9677838199f12d36f5ee971d49f68abc68282968d696f9091570be6d9b730a07"
+      }
+    },
+    {
+      "anchored_leaf_count": 3,
+      "anchored_root": "8365bcae4b48d5d926e220d1d854f71c12965cddaf84c941e46db9743d0faf6f",
+      "expected": true,
+      "name": "leaf 2 of 3",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000002",
+          "en": "tree",
+          "h": "0d47558be0002074356d664ca77b5d063b5917fdc4ff087e389ba951f4710285",
+          "k": "observe",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000002\",\"en\":\"tree\",\"h\":\"0d47558be0002074356d664ca77b5d063b5917fdc4ff087e389ba951f4710285\",\"k\":\"observe\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-2",
+        "leaf_count": 3,
+        "leaf_hash": "ae4880cf4301f0fec301a5adc7779ef68e356ea04a8f5548f5cc4c07a8fee51e",
+        "leaf_index": 2,
+        "merkle_root": "8365bcae4b48d5d926e220d1d854f71c12965cddaf84c941e46db9743d0faf6f",
+        "path": [],
+        "peak_index": 1,
+        "peaks": [
+          "68e7df921b9ec1ab0f8ba0ef61b241e5eab09839a9ba600b6b5f33dd223ee77f",
+          "ae4880cf4301f0fec301a5adc7779ef68e356ea04a8f5548f5cc4c07a8fee51e"
+        ],
+        "record_hash": "e7edd0f3e6c32db3d1a0c3f68c18f67647604aea1375562700e74a3f4382b189",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "134b792091e5e2cde29804f30ac5a7621d87977daadad5d2919724720f249f48"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": true,
+      "name": "leaf 0 of 7",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000000",
+          "en": "tree",
+          "h": "dc12b52272348f77470952ce4c992d89a6fea20457c54b467f7b7cc61a9c64b2",
+          "k": "observe",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000000\",\"en\":\"tree\",\"h\":\"dc12b52272348f77470952ce4c992d89a6fea20457c54b467f7b7cc61a9c64b2\",\"k\":\"observe\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-0",
+        "leaf_count": 7,
+        "leaf_hash": "049f991222894f096269e968f0c31ead09d4db729818fb6f57d61fc256c377d5",
+        "leaf_index": 0,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": 0,
+            "sibling": "576b66d780472b4e12d14ae2d1e48162e077e1aa64da3f27e26f7eed561c728a"
+          },
+          {
+            "direction": 0,
+            "sibling": "a431852cb54a8d429088d40e1b4b20624105fca728dbd673d93cd8362a2851a6"
+          }
+        ],
+        "peak_index": 0,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "73112c9dfe80293c5f9ad6c7ec9a8f9dc344b334bceac0311f7f147f9d51bb11",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "f1726c91b8c845da8bbf8e22abc7ee893be437d5ddae7edbde5af65fae3de790"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": true,
+      "name": "leaf 3 of 7",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000003",
+          "en": "tree",
+          "h": "7a9a05a04b3ea5058b48491c665a472e97cd3ff79333f489d3369974a66a2f80",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000003\",\"en\":\"tree\",\"h\":\"7a9a05a04b3ea5058b48491c665a472e97cd3ff79333f489d3369974a66a2f80\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-3",
+        "leaf_count": 7,
+        "leaf_hash": "b437393cda3b64d9d404c7995e1432bcd1e08e16b2b4051d11d3372d4f5e1d2f",
+        "leaf_index": 3,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "ae4880cf4301f0fec301a5adc7779ef68e356ea04a8f5548f5cc4c07a8fee51e"
+          },
+          {
+            "direction": 1,
+            "sibling": "68e7df921b9ec1ab0f8ba0ef61b241e5eab09839a9ba600b6b5f33dd223ee77f"
+          }
+        ],
+        "peak_index": 0,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "a6034b5270dad0140f82c47dcf07ade486453f2ce8b130945f73da5c1221c794",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "781530e64d1aa0f2a1be1650ad57aa932d4778d8249b6a9f468ee4ab8a8bf3b6"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": true,
+      "name": "leaf 5 of 7",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000005",
+          "en": "tree",
+          "h": "38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000005\",\"en\":\"tree\",\"h\":\"38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-5",
+        "leaf_count": 7,
+        "leaf_hash": "5573295a209527317d508b16a5476bf8c3867daa62b64f70c65b5db465de282e",
+        "leaf_index": 5,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "f65ad56f3411c197ee40b1c807a3993e80c5ae3e8a79cee7530f7b0bf6e716de"
+          }
+        ],
+        "peak_index": 1,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "02bc82c2394af0b042a100584d267fd2ee8eb90bb7a08c1037ee0b0003159f40",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "ae63f1cfc05d0723069d56b3b5ecc8883ee08614947c2043cd0a4495cb3f2401"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": true,
+      "name": "leaf 6 of 7",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000006",
+          "en": "tree",
+          "h": "87c3976d1bc6e413280e8b46ea89740647fdd6b0071b2e331eb9600e213352bd",
+          "k": "observe",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000006\",\"en\":\"tree\",\"h\":\"87c3976d1bc6e413280e8b46ea89740647fdd6b0071b2e331eb9600e213352bd\",\"k\":\"observe\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-6",
+        "leaf_count": 7,
+        "leaf_hash": "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f",
+        "leaf_index": 6,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [],
+        "peak_index": 2,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "68c083651e7d7cfad31813d34813d6b74ad4323955d47cc541b0eb8fd7bfe5fe",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "fa3f124b1d186d41b47191a0554ff9a73751e67861f37fac4b0d57d48ac4041e"
+      }
+    },
+    {
+      "anchored_leaf_count": 8589934597,
+      "anchored_root": "2ea60cf6c189eb1a2f4a4eecec60f0a51895f0149a83ff365500addb229b9ecd",
+      "expected": true,
+      "name": "hand-built: a position past 32 bits",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-4294967302",
+          "en": "tree",
+          "h": "27b0d58636bd5ac9703b751bbe0f7553825cf03421fe5330adf4594b3f28f88c",
+          "k": "observe",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-4294967302\",\"en\":\"tree\",\"h\":\"27b0d58636bd5ac9703b751bbe0f7553825cf03421fe5330adf4594b3f28f88c\",\"k\":\"observe\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-4294967302",
+        "leaf_count": 8589934597,
+        "leaf_hash": "04c029f4fd110623c867a39645a928ae54eda70c2493b7da64907408bd1077cc",
+        "leaf_index": 4294967302,
+        "merkle_root": "2ea60cf6c189eb1a2f4a4eecec60f0a51895f0149a83ff365500addb229b9ecd",
+        "path": [
+          {
+            "direction": 0,
+            "sibling": "0f51b21010153b39672453775206e19487af89a563a879ab9a4a567ee11db7bb"
+          },
+          {
+            "direction": 1,
+            "sibling": "2413397e842aa04246f6d7d61d0522e584153052b10ead0f6d2d853811527535"
+          },
+          {
+            "direction": 1,
+            "sibling": "9151ca54150c43b8dff4f8f2cb70cf1d4112a5cab237402751358088f17a49a2"
+          },
+          {
+            "direction": 0,
+            "sibling": "5afd962df1ca228e991b5d06618d43f6966e2df76d143641aa05a259bfaca230"
+          },
+          {
+            "direction": 0,
+            "sibling": "1a086d65fe2e2fb53d88c612b021a79010d5f0bada5f93c5e4065e0377fad4c2"
+          },
+          {
+            "direction": 0,
+            "sibling": "87b9f9c4e8769c5e975675ef513a0979d7543355ef4aff691f4a4fde92296521"
+          },
+          {
+            "direction": 0,
+            "sibling": "ecc63a4b8cb348640888f4826c7ace8430b51baeecab900a72d8c5bcb0a16d95"
+          },
+          {
+            "direction": 0,
+            "sibling": "78a43a5a2b28b072fdf7492ba781ce8a463b51c18ee67b6e009e47a5241dd37a"
+          },
+          {
+            "direction": 0,
+            "sibling": "2885dd0a81c684ce2d7184a41e6f46ed340782003624dcccb3d7f80880fbd584"
+          },
+          {
+            "direction": 0,
+            "sibling": "f77204b9a9643992d450347014e88fd7006f67152e282ee7de73c1ccbc6f3762"
+          },
+          {
+            "direction": 0,
+            "sibling": "93585a0962d21157e958dfc09f72cbf9f3cbeb3d6c880c95d83bd47a1dd78c2e"
+          },
+          {
+            "direction": 0,
+            "sibling": "637fd41a2a1f1e665df7e02950592c6cbc36eb1b3412c4acc8323b2f3c758049"
+          },
+          {
+            "direction": 0,
+            "sibling": "003cf72bcc45ad2a789cdf72ea51a4d18c3d44ff97ddee7194870d98afc07aff"
+          },
+          {
+            "direction": 0,
+            "sibling": "84c92f503f0d83ded73ba55e333d66bb5470af286729c7b83b05046ceec7fddc"
+          },
+          {
+            "direction": 0,
+            "sibling": "2a1755cedb0f05a5d316511c50562d7aa4de4335a7206db460824f144acf217a"
+          },
+          {
+            "direction": 0,
+            "sibling": "3b2f78c11c749d4f0f189925a8b4c4aae967f9a3ec0ed2a2d4a658a2ff84900d"
+          },
+          {
+            "direction": 0,
+            "sibling": "962068e48f1746e917cefc6060f4ae8cbef02caf960fd3e01155e7cd148c86d6"
+          },
+          {
+            "direction": 0,
+            "sibling": "8c80233a8883ab207cacff355259de53631d3a29977a3498e219151190cc6c21"
+          },
+          {
+            "direction": 0,
+            "sibling": "42b7ad33daad7a64d1ca72371f1d143054851371580cb46e6bfb33c9f4efb989"
+          },
+          {
+            "direction": 0,
+            "sibling": "afae9f0bf018191a07538423e3e92c95248648096471f6b04be4820eda7df870"
+          },
+          {
+            "direction": 0,
+            "sibling": "eeb9fe58e1812f9d0e15e7f32a1cc06603793932228c0978861fc8835cbd14d7"
+          },
+          {
+            "direction": 0,
+            "sibling": "a04f52594d0ba3aa701d01fefb65ca13b78cd04bc851763d47be656f51fb3745"
+          },
+          {
+            "direction": 0,
+            "sibling": "977b2f69e4e366b74469021a8b60b73bfde17322b140f9cccb9d2281fb29a941"
+          },
+          {
+            "direction": 0,
+            "sibling": "cf8c619768e2d2c8f0534eb6c9d047794abf76542fe9e8478728355f391050fb"
+          },
+          {
+            "direction": 0,
+            "sibling": "195f92b291e02aba81c1660f613b2a41c6d8d2e1e552151252d6c700466df548"
+          },
+          {
+            "direction": 0,
+            "sibling": "89cab97411541821d0c82d0ef35346ae36abc4c836df727300f087e2e4d1b7eb"
+          },
+          {
+            "direction": 0,
+            "sibling": "ab61abc9c36b190524990bc5f26bbcd21c7d874171d3151589da2062ac008451"
+          },
+          {
+            "direction": 0,
+            "sibling": "6b17f186bd6e080d329a05061a57e049c9cbe5fe1125c263a888f2f65c7f2f42"
+          },
+          {
+            "direction": 0,
+            "sibling": "f2e244afea7c07b8a87458464e748daa5496e39a3f4afc67747baf4be302b324"
+          },
+          {
+            "direction": 0,
+            "sibling": "22f4b707234782269dc90ec6d2971d2d7560359cf899b1058b47b7818794c01a"
+          },
+          {
+            "direction": 0,
+            "sibling": "dccb56e356b2b83f05bbfbd1c791da83da3d0380b70c967a821a76a0467407bb"
+          },
+          {
+            "direction": 0,
+            "sibling": "9f5837701a034f72a048abe155755a7ecec3831ecd74e2623367c3163ff5c4a3"
+          },
+          {
+            "direction": 1,
+            "sibling": "17de5a896581c3c57cdce304dab017e7e0621f302d6c4e693ebcc2982af68733"
+          }
+        ],
+        "peak_index": 0,
+        "peaks": [
+          "2703d07c6ddeac2249a6136ebe88164dcbdcfa181c97a037db6f1b5e78a91449",
+          "e34ab247275655e5ba8f9a183c0c1fbf27bfd422d383a35bc40f766ee7a9abf4",
+          "6a46ad0614e1e0fa95fbc14676fc53837fe4a19d7e03c73893834acc6e5bcce5"
+        ],
+        "record_hash": "bb89852e6fdc8692131fa15bc8d8df8210de1e0def459f879607db4d687fefb5",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "b0ef1bd554f21cd45a8a7d1e10c7b7831f94570e5148e80942d8a4b350f9031e"
+      }
+    },
+    {
+      "anchored_leaf_count": 1,
+      "anchored_root": "b3e655db1ecb8ba4e1cdc5c6e1ec1bc924c4bad148e7637182ad3cbdb12f049e",
+      "expected": true,
+      "name": "hand-built: accents, escapes, a number",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "list": [
+            true,
+            null,
+            {}
+          ],
+          "n": -7,
+          "note": "Bón phân \"đợt 1\"\n "
+        },
+        "event_canonical": "{\"list\":[true,null,{}],\"n\":-7,\"note\":\"Bón phân \\\"đợt 1\\\"\\n \"}",
+        "event_id": "ev-0",
+        "leaf_count": 1,
+        "leaf_hash": "4e03ef13b7c793f50c5f4088270075db4a5341798d86ae3ba3a859578b506eeb",
+        "leaf_index": 0,
+        "merkle_root": "b3e655db1ecb8ba4e1cdc5c6e1ec1bc924c4bad148e7637182ad3cbdb12f049e",
+        "path": [],
+        "peak_index": 0,
+        "peaks": [
+          "4e03ef13b7c793f50c5f4088270075db4a5341798d86ae3ba3a859578b506eeb"
+        ],
+        "record_hash": "95008c6400775137dec8de2adce25539a49af162a88a8be1ec45a6dede102f08",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "f1726c91b8c845da8bbf8e22abc7ee893be437d5ddae7edbde5af65fae3de790"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "8365bcae4b48d5d926e220d1d854f71c12965cddaf84c941e46db9743d0faf6f",
+      "expected": false,
+      "name": "wrong: root of another batch",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000005",
+          "en": "tree",
+          "h": "38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000005\",\"en\":\"tree\",\"h\":\"38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-5",
+        "leaf_count": 7,
+        "leaf_hash": "5573295a209527317d508b16a5476bf8c3867daa62b64f70c65b5db465de282e",
+        "leaf_index": 5,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "f65ad56f3411c197ee40b1c807a3993e80c5ae3e8a79cee7530f7b0bf6e716de"
+          }
+        ],
+        "peak_index": 1,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "02bc82c2394af0b042a100584d267fd2ee8eb90bb7a08c1037ee0b0003159f40",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "ae63f1cfc05d0723069d56b3b5ecc8883ee08614947c2043cd0a4495cb3f2401"
+      }
+    },
+    {
+      "anchored_leaf_count": 6,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": false,
+      "name": "wrong: leaf count on chain differs",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000005",
+          "en": "tree",
+          "h": "38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000005\",\"en\":\"tree\",\"h\":\"38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-5",
+        "leaf_count": 7,
+        "leaf_hash": "5573295a209527317d508b16a5476bf8c3867daa62b64f70c65b5db465de282e",
+        "leaf_index": 5,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "f65ad56f3411c197ee40b1c807a3993e80c5ae3e8a79cee7530f7b0bf6e716de"
+          }
+        ],
+        "peak_index": 1,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "02bc82c2394af0b042a100584d267fd2ee8eb90bb7a08c1037ee0b0003159f40",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "ae63f1cfc05d0723069d56b3b5ecc8883ee08614947c2043cd0a4495cb3f2401"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": false,
+      "name": "wrong: direction flipped",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000005",
+          "en": "tree",
+          "h": "38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000005\",\"en\":\"tree\",\"h\":\"38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-5",
+        "leaf_count": 7,
+        "leaf_hash": "5573295a209527317d508b16a5476bf8c3867daa62b64f70c65b5db465de282e",
+        "leaf_index": 5,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": 0,
+            "sibling": "f65ad56f3411c197ee40b1c807a3993e80c5ae3e8a79cee7530f7b0bf6e716de"
+          }
+        ],
+        "peak_index": 1,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "02bc82c2394af0b042a100584d267fd2ee8eb90bb7a08c1037ee0b0003159f40",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "ae63f1cfc05d0723069d56b3b5ecc8883ee08614947c2043cd0a4495cb3f2401"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": false,
+      "name": "wrong: direction is true, not 1",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000005",
+          "en": "tree",
+          "h": "38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000005\",\"en\":\"tree\",\"h\":\"38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-5",
+        "leaf_count": 7,
+        "leaf_hash": "5573295a209527317d508b16a5476bf8c3867daa62b64f70c65b5db465de282e",
+        "leaf_index": 5,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": true,
+            "sibling": "f65ad56f3411c197ee40b1c807a3993e80c5ae3e8a79cee7530f7b0bf6e716de"
+          }
+        ],
+        "peak_index": 1,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "02bc82c2394af0b042a100584d267fd2ee8eb90bb7a08c1037ee0b0003159f40",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "ae63f1cfc05d0723069d56b3b5ecc8883ee08614947c2043cd0a4495cb3f2401"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": false,
+      "name": "wrong: another tree named",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000005",
+          "en": "tree",
+          "h": "38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000005\",\"en\":\"tree\",\"h\":\"38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-5",
+        "leaf_count": 7,
+        "leaf_hash": "5573295a209527317d508b16a5476bf8c3867daa62b64f70c65b5db465de282e",
+        "leaf_index": 5,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "f65ad56f3411c197ee40b1c807a3993e80c5ae3e8a79cee7530f7b0bf6e716de"
+          }
+        ],
+        "peak_index": 0,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "02bc82c2394af0b042a100584d267fd2ee8eb90bb7a08c1037ee0b0003159f40",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "ae63f1cfc05d0723069d56b3b5ecc8883ee08614947c2043cd0a4495cb3f2401"
+      }
+    },
+    {
+      "anchored_leaf_count": 3,
+      "anchored_root": "8365bcae4b48d5d926e220d1d854f71c12965cddaf84c941e46db9743d0faf6f",
+      "expected": false,
+      "name": "wrong: leaf_index is true, not 1",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000001",
+          "en": "tree",
+          "h": "262c0df51f67623e97e2e2d7c5bd6fb3d438655551444a1f3eef1d328a8d0f5a",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000001\",\"en\":\"tree\",\"h\":\"262c0df51f67623e97e2e2d7c5bd6fb3d438655551444a1f3eef1d328a8d0f5a\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-1",
+        "leaf_count": 3,
+        "leaf_hash": "576b66d780472b4e12d14ae2d1e48162e077e1aa64da3f27e26f7eed561c728a",
+        "leaf_index": true,
+        "merkle_root": "8365bcae4b48d5d926e220d1d854f71c12965cddaf84c941e46db9743d0faf6f",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "049f991222894f096269e968f0c31ead09d4db729818fb6f57d61fc256c377d5"
+          }
+        ],
+        "peak_index": 0,
+        "peaks": [
+          "68e7df921b9ec1ab0f8ba0ef61b241e5eab09839a9ba600b6b5f33dd223ee77f",
+          "ae4880cf4301f0fec301a5adc7779ef68e356ea04a8f5548f5cc4c07a8fee51e"
+        ],
+        "record_hash": "eae605b6d27973ca7eac213e78ae4c1c42fe562e09ad6677a0ba6b25928373ac",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "9677838199f12d36f5ee971d49f68abc68282968d696f9091570be6d9b730a07"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": false,
+      "name": "wrong: event replaced after hashing",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000004",
+          "en": "tree",
+          "h": "0f30888b4d867fef192fbd6dec8469cd8c4300cb0cfd5aaa42e3d3f5b4746dc1",
+          "k": "observe",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000005\",\"en\":\"tree\",\"h\":\"38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-5",
+        "leaf_count": 7,
+        "leaf_hash": "5573295a209527317d508b16a5476bf8c3867daa62b64f70c65b5db465de282e",
+        "leaf_index": 5,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "f65ad56f3411c197ee40b1c807a3993e80c5ae3e8a79cee7530f7b0bf6e716de"
+          }
+        ],
+        "peak_index": 1,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "02bc82c2394af0b042a100584d267fd2ee8eb90bb7a08c1037ee0b0003159f40",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "ae63f1cfc05d0723069d56b3b5ecc8883ee08614947c2043cd0a4495cb3f2401"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": false,
+      "name": "wrong: hashed text of another event",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000005",
+          "en": "tree",
+          "h": "38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000004\",\"en\":\"tree\",\"h\":\"0f30888b4d867fef192fbd6dec8469cd8c4300cb0cfd5aaa42e3d3f5b4746dc1\",\"k\":\"observe\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-5",
+        "leaf_count": 7,
+        "leaf_hash": "5573295a209527317d508b16a5476bf8c3867daa62b64f70c65b5db465de282e",
+        "leaf_index": 5,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "f65ad56f3411c197ee40b1c807a3993e80c5ae3e8a79cee7530f7b0bf6e716de"
+          }
+        ],
+        "peak_index": 1,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "02bc82c2394af0b042a100584d267fd2ee8eb90bb7a08c1037ee0b0003159f40",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "ae63f1cfc05d0723069d56b3b5ecc8883ee08614947c2043cd0a4495cb3f2401"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": false,
+      "name": "wrong: a space added after hashing",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000005",
+          "en": "tree",
+          "h": "38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000005\",\"en\":\"tree\",\"h\":\"38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c\",\"k\":\"care\",\"t\":\"OriLifeEvent\"} ",
+        "event_id": "ev-5",
+        "leaf_count": 7,
+        "leaf_hash": "5573295a209527317d508b16a5476bf8c3867daa62b64f70c65b5db465de282e",
+        "leaf_index": 5,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "f65ad56f3411c197ee40b1c807a3993e80c5ae3e8a79cee7530f7b0bf6e716de"
+          }
+        ],
+        "peak_index": 1,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "02bc82c2394af0b042a100584d267fd2ee8eb90bb7a08c1037ee0b0003159f40",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "ae63f1cfc05d0723069d56b3b5ecc8883ee08614947c2043cd0a4495cb3f2401"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": false,
+      "name": "wrong: salt of another leaf",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000005",
+          "en": "tree",
+          "h": "38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000005\",\"en\":\"tree\",\"h\":\"38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-5",
+        "leaf_count": 7,
+        "leaf_hash": "5573295a209527317d508b16a5476bf8c3867daa62b64f70c65b5db465de282e",
+        "leaf_index": 5,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "f65ad56f3411c197ee40b1c807a3993e80c5ae3e8a79cee7530f7b0bf6e716de"
+          }
+        ],
+        "peak_index": 1,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "02bc82c2394af0b042a100584d267fd2ee8eb90bb7a08c1037ee0b0003159f40",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "0fc5a9922b5ae9d9b86bcf3a5f1ccc7f7e888d9a29b8a33ff1c27b01c6cdc7c8"
+      }
+    },
+    {
+      "anchored_leaf_count": 7,
+      "anchored_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+      "expected": false,
+      "name": "wrong: hex in upper case",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000005",
+          "en": "tree",
+          "h": "38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000005\",\"en\":\"tree\",\"h\":\"38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-5",
+        "leaf_count": 7,
+        "leaf_hash": "5573295a209527317d508b16a5476bf8c3867daa62b64f70c65b5db465de282e",
+        "leaf_index": 5,
+        "merkle_root": "fa53ae708f43b296e04a64dedf67dece7b605c7b6aa6c66ae10af90852d42072",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "f65ad56f3411c197ee40b1c807a3993e80c5ae3e8a79cee7530f7b0bf6e716de"
+          }
+        ],
+        "peak_index": 1,
+        "peaks": [
+          "1167dcb828fe94bcaa98f90535df0794b84fd72f26d7523e1e8b642abc6d3acd",
+          "db78fa0dd9eafb8cb8e8cfbf62b372f8bfc7af72f13d428b11ad74ccd723f53e",
+          "13c091fcdb6a67dae8e3aebb97e99edd3915bcd89f670b1335d2c715ff8c630f"
+        ],
+        "record_hash": "02bc82c2394af0b042a100584d267fd2ee8eb90bb7a08c1037ee0b0003159f40",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "AE63F1CFC05D0723069D56B3B5ECC8883EE08614947C2043CD0A4495CB3F2401"
+      }
+    },
+    {
+      "anchored_leaf_count": 4,
+      "anchored_root": "4de33e30a36bb4f37cd8b0f915357dd014ff95b14e6e13b5baef1f53e5228ccd",
+      "expected": false,
+      "name": "wrong: path missing, root agrees",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000000",
+          "en": "tree",
+          "h": "dc12b52272348f77470952ce4c992d89a6fea20457c54b467f7b7cc61a9c64b2",
+          "k": "observe",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000000\",\"en\":\"tree\",\"h\":\"dc12b52272348f77470952ce4c992d89a6fea20457c54b467f7b7cc61a9c64b2\",\"k\":\"observe\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-0",
+        "leaf_count": 4,
+        "leaf_hash": "049f991222894f096269e968f0c31ead09d4db729818fb6f57d61fc256c377d5",
+        "leaf_index": 0,
+        "merkle_root": "4de33e30a36bb4f37cd8b0f915357dd014ff95b14e6e13b5baef1f53e5228ccd",
+        "path": [],
+        "peak_index": 0,
+        "peaks": [
+          "049f991222894f096269e968f0c31ead09d4db729818fb6f57d61fc256c377d5"
+        ],
+        "record_hash": "73112c9dfe80293c5f9ad6c7ec9a8f9dc344b334bceac0311f7f147f9d51bb11",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "f1726c91b8c845da8bbf8e22abc7ee893be437d5ddae7edbde5af65fae3de790"
+      }
+    },
+    {
+      "anchored_leaf_count": 1,
+      "anchored_root": "505c49050adc5a580f53ce75483ef9c4e7352f96fcf8e58371df1d87ca249280",
+      "expected": false,
+      "name": "wrong: one tree too many, root agrees",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000000",
+          "en": "tree",
+          "h": "dc12b52272348f77470952ce4c992d89a6fea20457c54b467f7b7cc61a9c64b2",
+          "k": "observe",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000000\",\"en\":\"tree\",\"h\":\"dc12b52272348f77470952ce4c992d89a6fea20457c54b467f7b7cc61a9c64b2\",\"k\":\"observe\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-0",
+        "leaf_count": 1,
+        "leaf_hash": "049f991222894f096269e968f0c31ead09d4db729818fb6f57d61fc256c377d5",
+        "leaf_index": 0,
+        "merkle_root": "505c49050adc5a580f53ce75483ef9c4e7352f96fcf8e58371df1d87ca249280",
+        "path": [],
+        "peak_index": 0,
+        "peaks": [
+          "049f991222894f096269e968f0c31ead09d4db729818fb6f57d61fc256c377d5",
+          "abababababababababababababababababababababababababababababababab"
+        ],
+        "record_hash": "73112c9dfe80293c5f9ad6c7ec9a8f9dc344b334bceac0311f7f147f9d51bb11",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "f1726c91b8c845da8bbf8e22abc7ee893be437d5ddae7edbde5af65fae3de790"
+      }
+    },
+    {
+      "anchored_leaf_count": 9007199254740992,
+      "anchored_root": "fbd1ee25fc6919282baf492018638c2def552946f9b2e97e697edf999f43bb8b",
+      "expected": false,
+      "name": "wrong: 2^53 leaves, root agrees",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "a": "sha3-256",
+          "e": "ORI-W3GVK1Q-00000005",
+          "en": "tree",
+          "h": "38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c",
+          "k": "care",
+          "t": "OriLifeEvent"
+        },
+        "event_canonical": "{\"a\":\"sha3-256\",\"e\":\"ORI-W3GVK1Q-00000005\",\"en\":\"tree\",\"h\":\"38eae5216b121a04f4ba05e19f4e85e0386ae8dbf98d94ef03ea12053ec6c31c\",\"k\":\"care\",\"t\":\"OriLifeEvent\"}",
+        "event_id": "ev-5",
+        "leaf_count": 9007199254740992,
+        "leaf_hash": "5573295a209527317d508b16a5476bf8c3867daa62b64f70c65b5db465de282e",
+        "leaf_index": 5,
+        "merkle_root": "fbd1ee25fc6919282baf492018638c2def552946f9b2e97e697edf999f43bb8b",
+        "path": [
+          {
+            "direction": 1,
+            "sibling": "0f51b21010153b39672453775206e19487af89a563a879ab9a4a567ee11db7bb"
+          },
+          {
+            "direction": 0,
+            "sibling": "2413397e842aa04246f6d7d61d0522e584153052b10ead0f6d2d853811527535"
+          },
+          {
+            "direction": 1,
+            "sibling": "9151ca54150c43b8dff4f8f2cb70cf1d4112a5cab237402751358088f17a49a2"
+          },
+          {
+            "direction": 0,
+            "sibling": "5afd962df1ca228e991b5d06618d43f6966e2df76d143641aa05a259bfaca230"
+          },
+          {
+            "direction": 0,
+            "sibling": "1a086d65fe2e2fb53d88c612b021a79010d5f0bada5f93c5e4065e0377fad4c2"
+          },
+          {
+            "direction": 0,
+            "sibling": "87b9f9c4e8769c5e975675ef513a0979d7543355ef4aff691f4a4fde92296521"
+          },
+          {
+            "direction": 0,
+            "sibling": "ecc63a4b8cb348640888f4826c7ace8430b51baeecab900a72d8c5bcb0a16d95"
+          },
+          {
+            "direction": 0,
+            "sibling": "78a43a5a2b28b072fdf7492ba781ce8a463b51c18ee67b6e009e47a5241dd37a"
+          },
+          {
+            "direction": 0,
+            "sibling": "2885dd0a81c684ce2d7184a41e6f46ed340782003624dcccb3d7f80880fbd584"
+          },
+          {
+            "direction": 0,
+            "sibling": "f77204b9a9643992d450347014e88fd7006f67152e282ee7de73c1ccbc6f3762"
+          },
+          {
+            "direction": 0,
+            "sibling": "93585a0962d21157e958dfc09f72cbf9f3cbeb3d6c880c95d83bd47a1dd78c2e"
+          },
+          {
+            "direction": 0,
+            "sibling": "637fd41a2a1f1e665df7e02950592c6cbc36eb1b3412c4acc8323b2f3c758049"
+          },
+          {
+            "direction": 0,
+            "sibling": "003cf72bcc45ad2a789cdf72ea51a4d18c3d44ff97ddee7194870d98afc07aff"
+          },
+          {
+            "direction": 0,
+            "sibling": "84c92f503f0d83ded73ba55e333d66bb5470af286729c7b83b05046ceec7fddc"
+          },
+          {
+            "direction": 0,
+            "sibling": "2a1755cedb0f05a5d316511c50562d7aa4de4335a7206db460824f144acf217a"
+          },
+          {
+            "direction": 0,
+            "sibling": "3b2f78c11c749d4f0f189925a8b4c4aae967f9a3ec0ed2a2d4a658a2ff84900d"
+          },
+          {
+            "direction": 0,
+            "sibling": "962068e48f1746e917cefc6060f4ae8cbef02caf960fd3e01155e7cd148c86d6"
+          },
+          {
+            "direction": 0,
+            "sibling": "8c80233a8883ab207cacff355259de53631d3a29977a3498e219151190cc6c21"
+          },
+          {
+            "direction": 0,
+            "sibling": "42b7ad33daad7a64d1ca72371f1d143054851371580cb46e6bfb33c9f4efb989"
+          },
+          {
+            "direction": 0,
+            "sibling": "afae9f0bf018191a07538423e3e92c95248648096471f6b04be4820eda7df870"
+          },
+          {
+            "direction": 0,
+            "sibling": "eeb9fe58e1812f9d0e15e7f32a1cc06603793932228c0978861fc8835cbd14d7"
+          },
+          {
+            "direction": 0,
+            "sibling": "a04f52594d0ba3aa701d01fefb65ca13b78cd04bc851763d47be656f51fb3745"
+          },
+          {
+            "direction": 0,
+            "sibling": "977b2f69e4e366b74469021a8b60b73bfde17322b140f9cccb9d2281fb29a941"
+          },
+          {
+            "direction": 0,
+            "sibling": "cf8c619768e2d2c8f0534eb6c9d047794abf76542fe9e8478728355f391050fb"
+          },
+          {
+            "direction": 0,
+            "sibling": "195f92b291e02aba81c1660f613b2a41c6d8d2e1e552151252d6c700466df548"
+          },
+          {
+            "direction": 0,
+            "sibling": "89cab97411541821d0c82d0ef35346ae36abc4c836df727300f087e2e4d1b7eb"
+          },
+          {
+            "direction": 0,
+            "sibling": "ab61abc9c36b190524990bc5f26bbcd21c7d874171d3151589da2062ac008451"
+          },
+          {
+            "direction": 0,
+            "sibling": "6b17f186bd6e080d329a05061a57e049c9cbe5fe1125c263a888f2f65c7f2f42"
+          },
+          {
+            "direction": 0,
+            "sibling": "f2e244afea7c07b8a87458464e748daa5496e39a3f4afc67747baf4be302b324"
+          },
+          {
+            "direction": 0,
+            "sibling": "22f4b707234782269dc90ec6d2971d2d7560359cf899b1058b47b7818794c01a"
+          },
+          {
+            "direction": 0,
+            "sibling": "dccb56e356b2b83f05bbfbd1c791da83da3d0380b70c967a821a76a0467407bb"
+          },
+          {
+            "direction": 0,
+            "sibling": "9f5837701a034f72a048abe155755a7ecec3831ecd74e2623367c3163ff5c4a3"
+          },
+          {
+            "direction": 0,
+            "sibling": "17de5a896581c3c57cdce304dab017e7e0621f302d6c4e693ebcc2982af68733"
+          },
+          {
+            "direction": 0,
+            "sibling": "e26c36602ae8ddc3b93cb7dcda15d9b4ab78e8f8a20a1180d250adf6b4f4453f"
+          },
+          {
+            "direction": 0,
+            "sibling": "fe66b1d7c40f817a691f1d085e34bb0907c97209da8a127961942f65256e58eb"
+          },
+          {
+            "direction": 0,
+            "sibling": "93aa90c94e7624da69cef09f1efb71e032ac75054a151027fb4ed13cb306c642"
+          },
+          {
+            "direction": 0,
+            "sibling": "e00793a95390572d38322bcd2c76ae520ab72c04a37a78a5719cedb217eff5a5"
+          },
+          {
+            "direction": 0,
+            "sibling": "60d63c5f8c7c2c0d0886b2f40f054ecd06819565fe776c13738115dcae58d129"
+          },
+          {
+            "direction": 0,
+            "sibling": "d1517823d82da81c3eb478b42f02519110201b0a886b709dbfc6af087d32dae8"
+          },
+          {
+            "direction": 0,
+            "sibling": "965eb7c77a6e06226166f2bc5b4d31645511301185a2b97293e89de74b696f6e"
+          },
+          {
+            "direction": 0,
+            "sibling": "01352b0c9095d0a9619289a65a63bf69e2549e15234517820a038ef46f3a7d8e"
+          },
+          {
+            "direction": 0,
+            "sibling": "6ca513f233c755edc71a3592a81d18aa947a2cb7540535ada10154a7f9f64f43"
+          },
+          {
+            "direction": 0,
+            "sibling": "1cb27c7acbc3a10ea24430890a270166a822a47885e0af62523849ebbdcee6d2"
+          },
+          {
+            "direction": 0,
+            "sibling": "36b2c8cb058f89dd3248ae409d511eeefa1467bccdcbef287101ccd57d63557d"
+          },
+          {
+            "direction": 0,
+            "sibling": "5084f5b7d8e129041e229e617e7d501bd37f7ee2851fc4b225de1a3c0357c17f"
+          },
+          {
+            "direction": 0,
+            "sibling": "7c9116ff1c102588f44687c04c4dbd0c200acea8460f0baee789f109c29b1a1f"
+          },
+          {
+            "direction": 0,
+            "sibling": "025821fe4c7a2d4ab6f232c65fe0d46d30d58b55d29e8b0e01f635876eee5e31"
+          },
+          {
+            "direction": 0,
+            "sibling": "2d2c1669127208b37c1a5e92db33ab8855f5247c1ebaab4775b7ad6df223eeeb"
+          },
+          {
+            "direction": 0,
+            "sibling": "0965e2bb42a7ab908faf3ad06e5afce34c566c03cb8f79ccb176ff7fb0be4a85"
+          },
+          {
+            "direction": 0,
+            "sibling": "ec08085d3821012bf90690549919e8501e74b58e152d830c978127769cf209c2"
+          },
+          {
+            "direction": 0,
+            "sibling": "6407c8b2eeedaa3c321e1f5f3c6a4f86e2368a8be3bc403dfaddb59cc26e2bdc"
+          },
+          {
+            "direction": 0,
+            "sibling": "7aba8b964816b4d9400400333c62391652ac552d3a2c1dec76c5d00e67ad73ac"
+          },
+          {
+            "direction": 0,
+            "sibling": "f234a2aa68f3c8c94894969d2816081870b14a682005e99e177244c696ed92c4"
+          }
+        ],
+        "peak_index": 0,
+        "peaks": [
+          "2522461141dc5c0c4137fd71d730ad27e2c63414299ebbfe795ca759c27389bd"
+        ],
+        "record_hash": "02bc82c2394af0b042a100584d267fd2ee8eb90bb7a08c1037ee0b0003159f40",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "ae63f1cfc05d0723069d56b3b5ecc8883ee08614947c2043cd0a4495cb3f2401"
+      }
+    },
+    {
+      "anchored_leaf_count": 1,
+      "anchored_root": "469c81a501f45ef2e25d78a5e68e66dcb25302976f7de0e229c0e77add557a60",
+      "expected": false,
+      "name": "wrong: a key written twice",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "k": "care"
+        },
+        "event_canonical": "{\"k\":\"harvest\",\"k\":\"care\"}",
+        "event_id": "ev-0",
+        "leaf_count": 1,
+        "leaf_hash": "cb42fa491a5f982abca0aaf688c7e872e39b80834934ae8dd465d9a64db2a7bf",
+        "leaf_index": 0,
+        "merkle_root": "469c81a501f45ef2e25d78a5e68e66dcb25302976f7de0e229c0e77add557a60",
+        "path": [],
+        "peak_index": 0,
+        "peaks": [
+          "cb42fa491a5f982abca0aaf688c7e872e39b80834934ae8dd465d9a64db2a7bf"
+        ],
+        "record_hash": "7b19003168bdafd695d74b98d4dc00e51cc5a1ba721f32d4ed8fe8360d739008",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "f1726c91b8c845da8bbf8e22abc7ee893be437d5ddae7edbde5af65fae3de790"
+      }
+    },
+    {
+      "anchored_leaf_count": 1,
+      "anchored_root": "24b1d9999855db2d939b3660a5f36eec0992b09db4acdb0bbee86fa77c9d6211",
+      "expected": false,
+      "name": "wrong: a space in the hashed text",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "k": "care"
+        },
+        "event_canonical": "{\"k\": \"care\"}",
+        "event_id": "ev-0",
+        "leaf_count": 1,
+        "leaf_hash": "d610f3f6042eac488e12ec2069486b38245e0ace77a0fa962b7e104fdfb21d31",
+        "leaf_index": 0,
+        "merkle_root": "24b1d9999855db2d939b3660a5f36eec0992b09db4acdb0bbee86fa77c9d6211",
+        "path": [],
+        "peak_index": 0,
+        "peaks": [
+          "d610f3f6042eac488e12ec2069486b38245e0ace77a0fa962b7e104fdfb21d31"
+        ],
+        "record_hash": "c4a6db36fea62c0f95508b3dc0e88e37f7f9eb6521a87b0b562df73cdde2a921",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "f1726c91b8c845da8bbf8e22abc7ee893be437d5ddae7edbde5af65fae3de790"
+      }
+    },
+    {
+      "anchored_leaf_count": 1,
+      "anchored_root": "98b07f54ca219e3bc6f0a89ed8af57c0e46cf8ab613bc11ad0aed89eb0c82a07",
+      "expected": false,
+      "name": "wrong: an integer above 2^53 - 1",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "n": 9007199254740992
+        },
+        "event_canonical": "{\"n\":9007199254740992}",
+        "event_id": "ev-0",
+        "leaf_count": 1,
+        "leaf_hash": "f1d29ee345aca224bf78c49ceb3e3b1d939c606fb7fb7b61624967264ea68c91",
+        "leaf_index": 0,
+        "merkle_root": "98b07f54ca219e3bc6f0a89ed8af57c0e46cf8ab613bc11ad0aed89eb0c82a07",
+        "path": [],
+        "peak_index": 0,
+        "peaks": [
+          "f1d29ee345aca224bf78c49ceb3e3b1d939c606fb7fb7b61624967264ea68c91"
+        ],
+        "record_hash": "79f965751ea7d131555dc7a6bdb7fb72f808a0e8e940a644c8df5cc774ea0a7c",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "f1726c91b8c845da8bbf8e22abc7ee893be437d5ddae7edbde5af65fae3de790"
+      }
+    },
+    {
+      "anchored_leaf_count": 1,
+      "anchored_root": "74b1707f2efbb7a192455a3a7abbe7bfa0b7be55a7a13383e735c98547b74e94",
+      "expected": false,
+      "name": "wrong: a fraction",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "n": 0.5
+        },
+        "event_canonical": "{\"n\":0.5}",
+        "event_id": "ev-0",
+        "leaf_count": 1,
+        "leaf_hash": "3aba25e22de0c47e969c3a2def4bf73d0f591bb7eee59e85b9dab8ef1378bff9",
+        "leaf_index": 0,
+        "merkle_root": "74b1707f2efbb7a192455a3a7abbe7bfa0b7be55a7a13383e735c98547b74e94",
+        "path": [],
+        "peak_index": 0,
+        "peaks": [
+          "3aba25e22de0c47e969c3a2def4bf73d0f591bb7eee59e85b9dab8ef1378bff9"
+        ],
+        "record_hash": "7930fea13a02f268727c3977b64bcc3f27b74b2941ff5a612429096685b1ef12",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "f1726c91b8c845da8bbf8e22abc7ee893be437d5ddae7edbde5af65fae3de790"
+      }
+    },
+    {
+      "anchored_leaf_count": 1,
+      "anchored_root": "7570600a1bb0a8cc67f928ea5d67e396e2bbfe798537cecbf5c3d52cfe2ee5e0",
+      "expected": false,
+      "name": "wrong: half a surrogate pair",
+      "proof": {
+        "anchor_mode": "batch",
+        "event": {
+          "k": "\ud800"
+        },
+        "event_canonical": "{\"k\":\"\\ud800\"}",
+        "event_id": "ev-0",
+        "leaf_count": 1,
+        "leaf_hash": "7abf4c86d18783d0dc9aa83ba5665061b6e15cec893add2130cc5c690974385e",
+        "leaf_index": 0,
+        "merkle_root": "7570600a1bb0a8cc67f928ea5d67e396e2bbfe798537cecbf5c3d52cfe2ee5e0",
+        "path": [],
+        "peak_index": 0,
+        "peaks": [
+          "7abf4c86d18783d0dc9aa83ba5665061b6e15cec893add2130cc5c690974385e"
+        ],
+        "record_hash": "769217309eb1837828966745a74df0ecb9e755e65ea5aa8ac5a1eb31430bf90e",
+        "rule": "mmr-sha3-256-salted",
+        "salt": "f1726c91b8c845da8bbf8e22abc7ee893be437d5ddae7edbde5af65fae3de790"
+      }
+    }
+  ],
   "canonical_json_utf8_sha256": "2292d7db80795c0ea046e47a447014403337d7c9ea9bfc581c3bcb12892b8009",
   "codes": [
     {

@@ -8,7 +8,7 @@ declare an endpoint that is not recorded here.
 |---|---|---|
 | `methods.json` | The SDK's endpoint table: method name, verb, path, field names, which field each file travels under, whether a failed call may be retried | `tools/generate.py`, both conformance suites |
 | `conformance.json` | The shared test cases: call this method with these arguments and exactly this must go on the wire | `python/tests/test_conformance.py`, `javascript/test/conformance.test.mjs` |
-| `vectors.json` | The verification vectors: entity codes, canonical JSON, record hashes | `test_verify.py`, `verify.test.mjs`, and every new implementation |
+| `vectors.json` | The verification vectors: entity codes, canonical JSON, record hashes, batch proofs | `test_verify.py`, `verify.test.mjs`, and every new implementation |
 | `METHODS.md` | The lookup table for people — **generated**, do not edit by hand | people |
 
 ## What to do for each kind of change

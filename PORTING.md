@@ -44,7 +44,7 @@ You have a conforming implementation when both pass:
 
 | File | Checks | Needs a network |
 |---|---|---|
-| `contract/vectors.json` | the verifier: entity codes, canonical JSON, record hashes, old-record compatibility | no |
+| `contract/vectors.json` | the verifier: entity codes, canonical JSON, record hashes, old-record compatibility, batch proofs | no |
 | `contract/conformance.json` | the client: which path, which field name, which file field, how values are encoded | no |
 
 Neither needs a server, an account, or a photograph. If you can run JSON and assertions on your
@@ -123,6 +123,34 @@ verifier runs inside somebody else's loop; throwing there crashes their tool.
 Also implement `missing_fields()`: a **complete** record whose hash does not match (suspect
 tampering) and a record **missing fields** (far more often a truncated download) are two different
 situations and must not read the same.
+
+### 4.5 Batch proofs
+
+`verify_anchor_proof(proof, anchored_root, anchored_leaf_count)` follows the seven steps in
+[VERIFY.md, step 6](VERIFY.md#step-6--check-an-event-anchored-in-a-batch). Five places where a port
+goes wrong without any test of the ordinary cases noticing:
+
+- **Take the root and the leaf count as arguments, and say in your documentation that they come from
+  the chain.** A one-argument version only checks a proof against itself.
+- **Derive the side, the tree and the path length from the position.** Use `direction` and `peak_index`
+  only to compare. Folding by whatever `direction` says lets the proof choose its own position.
+- **Mind your integers.** JavaScript bit operators cut numbers to 32 bits. `vectors.json` has a proof
+  with a position above 2^32 for this reason. Refuse a count above 2^53 - 1, and refuse `true` where a
+  number belongs.
+- **Compare `event_canonical` with your own serialisation of `event` as text, not as objects.** Skipping
+  the comparison lets somebody display one event and prove another. Comparing parsed objects lets a key
+  written twice through. Refuse fractions, integers above 2^53 - 1, NaN and broken UTF-16 inside
+  `event`: languages print them differently, and the server writes none of them.
+- **Say in your documentation that `true` does not name the author.** The function sees hashes only. The
+  reader still has to find the anchor token of VERIFY.md, step 6, in the transaction.
+
+Hex is exactly 64 lowercase characters inside the proof. The anchored root, which a person may have
+copied from an explorer, is trimmed and lowercased first. As in 4.4, junk gives **false**, never an
+exception.
+
+`anchor_proofs` in `contract/vectors.json` holds the cases: each has `proof`, `anchored_root`,
+`anchored_leaf_count` and `expected`. Your function must return exactly `expected` for every one. Most
+are `false`, so a function that always says yes does not pass.
 
 ## 5. The client, stated completely
 
