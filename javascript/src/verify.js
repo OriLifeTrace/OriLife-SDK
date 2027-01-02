@@ -16,6 +16,8 @@ import { blake2b, sha256, sha3_256 } from './hash.js';
 export const RECORD_VERSION = 2;
 export const HASH_ALGORITHM = 'sha3-256';
 export const HASH_ALGORITHM_LEGACY = 'blake2b-256';
+/** How a batch of events becomes one root. */
+export const ANCHOR_PROOF_RULE = 'mmr-sha3-256-salted';
 
 const GEOHASH_ALPHABET = '0123456789bcdefghjkmnpqrstuvwxyz';
 // Crockford base32: drops I, L, O and U so that a code read by eye cannot be confused with 1 and 0.
@@ -155,6 +157,88 @@ export function verifyRecord(record, expectedHash) {
   }
   try {
     return hashBytes(utf8(canonicalJson(record)), recordAlgorithm(record)) === expectedHash.trim().toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+const HEX64 = /^[0-9a-f]{64}$/;
+
+function bytes32(value) {
+  if (typeof value !== 'string' || !HEX64.test(value)) {
+    throw new TypeError('expected 64 lowercase hex characters');
+  }
+  return Uint8Array.from(value.match(/../g), (pair) => parseInt(pair, 16));
+}
+
+function integer(value, low, high) {
+  if (!Number.isSafeInteger(value) || value < low || value > high) {
+    throw new RangeError('expected an integer in range');
+  }
+  return value;
+}
+
+/** SHA3-256 of a tag byte followed by the given blocks, as hex. */
+function tagged(tag, ...blocks) {
+  const out = new Uint8Array(1 + blocks.reduce((n, b) => n + b.length, 0));
+  out[0] = tag;
+  let at = 1;
+  for (const block of blocks) { out.set(block, at); at += block.length; }
+  return sha3_256(out);
+}
+
+/**
+ * Does this event really belong to the batch whose root was written on chain?
+ *
+ * `proof` is the body of `GET /api/me/anchor-events/{event_id}/proof`. The other two arguments must
+ * come from the CHAIN, read by you from the transaction `proof.root_tx` (see VERIFY.md, step 6).
+ * Passing `proof.merkle_root` and `proof.leaf_count` back in proves nothing: that only checks the
+ * proof against itself. The leaf count matters as much as the root, because it fixes the shape of
+ * the tree and therefore which position the event is allowed to claim.
+ *
+ * Any malformed, missing or inconsistent field gives false, never an exception.
+ */
+export function verifyAnchorProof(proof, anchoredRoot, anchoredLeafCount) {
+  try {
+    if (proof.rule !== ANCHOR_PROOF_RULE) return false;
+    const canonical = proof.event_canonical;
+    // `event` is for reading, `event_canonical` is what was hashed. If the two disagree, someone is
+    // showing one thing and proving another.
+    if (typeof canonical !== 'string'
+        || canonicalJson(JSON.parse(canonical)) !== canonicalJson(proof.event)) return false;
+    encodeURIComponent(canonical); // throws on a lone surrogate, which TextEncoder silently replaces
+    const record = sha3_256(utf8(canonical));
+    if (record !== proof.record_hash) return false;
+
+    const count = integer(proof.leaf_count, 1, Number.MAX_SAFE_INTEGER);
+    if (count !== anchoredLeafCount) return false;
+    let at = integer(proof.leaf_index, 0, count - 1);
+    // Every 1 bit of the leaf count is one complete tree, tallest first. Walk them to find the one
+    // this leaf falls in; `at` becomes its position inside that tree. Plain arithmetic rather than
+    // bit operators, which cut numbers down to 32 bits.
+    const bits = count.toString(2);
+    const heights = [...bits].flatMap((bit, i) => (bit === '1' ? [bits.length - 1 - i] : []));
+    let peakIndex = 0;
+    while (at >= 2 ** heights[peakIndex]) { at -= 2 ** heights[peakIndex]; peakIndex += 1; }
+    const { peaks, path } = proof;
+    if (!Array.isArray(peaks) || !Array.isArray(path)) return false;
+    if (proof.peak_index !== peakIndex || path.length !== heights[peakIndex]
+        || peaks.length !== heights.length) return false;
+
+    let node = tagged(0x00, bytes32(proof.salt), bytes32(record));
+    if (node !== proof.leaf_hash) return false;
+    for (const step of path) {
+      // The side is dictated by the position, not chosen by whoever wrote the proof.
+      const side = at % 2;
+      if (step.direction !== side) return false;
+      const sibling = bytes32(step.sibling);
+      node = side ? tagged(0x01, sibling, bytes32(node)) : tagged(0x01, bytes32(node), sibling);
+      at = Math.floor(at / 2);
+    }
+    // At most 53 peaks, so the four-byte big-endian count fits in its last byte.
+    const root = tagged(0x02, Uint8Array.of(0, 0, 0, peaks.length), ...peaks.map(bytes32));
+    return node === peaks[peakIndex] && root === proof.merkle_root
+      && root === anchoredRoot.trim().toLowerCase();
   } catch {
     return false;
   }

@@ -12,7 +12,7 @@ Standard library only. No network, no dependencies, no state. Reading this file 
 about ten minutes and shows you the whole computation — that is the point, because a verifier you
 have to take on faith is worthless.
 
-Three operations, and the boundary between them matters, because mixing the first two is the most
+Four operations, and the boundary between them matters, because mixing the first two is the most
 common mistake:
 
   entity_code()      derives the human-readable CODE from an internal id plus coarse coordinates.
@@ -20,6 +20,8 @@ common mistake:
   record_hash()      hashes a RECORD for anchoring on chain. Uses the algorithm the record itself
                      declares.
   verify_record()    checks whether a record matches the hash that was anchored.
+  verify_anchor_proof()
+                     checks whether one event sits in a batch whose single root was anchored.
 
 The first two use DIFFERENT hash functions, and that is not an oversight. Codes are already
 printed on QR labels and already sit in the metadata of every past anchoring, so they must never
@@ -30,13 +32,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from typing import Any, Iterable, Optional, Sequence
 
 __all__ = [
     "geohash", "entity_code", "canonical_json", "hash_bytes", "sha256_of",
-    "record_algorithm", "record_hash", "verify_record", "verify_content_id",
+    "record_algorithm", "record_hash", "verify_record", "verify_anchor_proof", "verify_content_id",
     "missing_fields", "summarize",
-    "RECORD_VERSION", "HASH_ALGORITHM", "HASH_ALGORITHM_LEGACY",
+    "RECORD_VERSION", "HASH_ALGORITHM", "HASH_ALGORITHM_LEGACY", "ANCHOR_PROOF_RULE",
 ]
 
 _GEOHASH_ALPHABET = "0123456789bcdefghjkmnpqrstuvwxyz"
@@ -47,6 +50,7 @@ _CROCKFORD_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 RECORD_VERSION = 2
 HASH_ALGORITHM = "sha3-256"            # records created from 2026-08 onwards
 HASH_ALGORITHM_LEGACY = "blake2b-256"  # v=1 records, before 2026-08, which declare nothing
+ANCHOR_PROOF_RULE = "mmr-sha3-256-salted"   # how a batch of events becomes one root
 
 # The table of ALLOWED algorithms. Adding a line here is the only way to make this verifier accept
 # a new one. An algorithm outside the table returns false and does NOT quietly fall back to the
@@ -192,6 +196,87 @@ def verify_record(record: dict, expected_hash: str) -> bool:
     except ValueError:
         return False
     return got == expected_hash.strip().lower()
+
+
+_HEX64 = re.compile(r"[0-9a-f]{64}")
+_MAX_SAFE_INTEGER = 2 ** 53 - 1        # above this JavaScript cannot tell two integers apart
+
+
+def _bytes32(value: Any) -> bytes:
+    if not isinstance(value, str) or not _HEX64.fullmatch(value):
+        raise ValueError("expected 64 lowercase hex characters")
+    return bytes.fromhex(value)
+
+
+def _integer(value: Any, low: int, high: int) -> int:
+    # `True` is an int in Python; a proof that says so is malformed, not "index 1".
+    if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
+        raise ValueError("expected an integer in range")
+    return value
+
+
+def _sha3(*parts: bytes) -> bytes:
+    return hashlib.sha3_256(b"".join(parts)).digest()
+
+
+def verify_anchor_proof(proof: dict, anchored_root: str, anchored_leaf_count: int) -> bool:
+    """Does this event really belong to the batch whose root was written on chain?
+
+    `proof` is the body of `GET /api/me/anchor-events/{event_id}/proof`. The other two arguments
+    must come from the CHAIN, read by you from the transaction `proof["root_tx"]` (see VERIFY.md,
+    step 6). Passing `proof["merkle_root"]` and `proof["leaf_count"]` back in proves nothing: that
+    only checks the proof against itself. The leaf count matters as much as the root, because it
+    fixes the shape of the tree and therefore which position the event is allowed to claim.
+
+    Any malformed, missing or inconsistent field gives False, never an exception.
+    """
+    try:
+        if proof["rule"] != ANCHOR_PROOF_RULE:
+            return False
+        canonical = proof["event_canonical"]
+        # `event` is for reading, `event_canonical` is what was hashed. If the two disagree, someone
+        # is showing one thing and proving another.
+        if (not isinstance(canonical, str)
+                or canonical_json(json.loads(canonical)) != canonical_json(proof["event"])):
+            return False
+        record = _sha3(canonical.encode("utf-8"))
+        if record != _bytes32(proof["record_hash"]):
+            return False
+
+        count = _integer(proof["leaf_count"], 1, _MAX_SAFE_INTEGER)
+        if count != _integer(anchored_leaf_count, 1, _MAX_SAFE_INTEGER):
+            return False
+        at = _integer(proof["leaf_index"], 0, count - 1)
+        # Every 1 bit of the leaf count is one complete tree, tallest first. Walk them to find the
+        # one this leaf falls in; `at` becomes its position inside that tree.
+        heights = [b for b in range(count.bit_length() - 1, -1, -1) if count >> b & 1]
+        peak_index = 0
+        while at >= 1 << heights[peak_index]:
+            at -= 1 << heights[peak_index]
+            peak_index += 1
+        peaks, path = proof["peaks"], proof["path"]
+        if not isinstance(peaks, list) or not isinstance(path, list):
+            return False
+        if (_integer(proof["peak_index"], 0, len(heights) - 1) != peak_index
+                or len(path) != heights[peak_index] or len(peaks) != len(heights)):
+            return False
+        peaks = [_bytes32(p) for p in peaks]
+
+        node = _sha3(b"\x00", _bytes32(proof["salt"]), record)
+        if node != _bytes32(proof["leaf_hash"]):
+            return False
+        for step in path:
+            # The side is dictated by the position, not chosen by whoever wrote the proof.
+            if _integer(step["direction"], 0, 1) != at & 1:
+                return False
+            sibling = _bytes32(step["sibling"])
+            node = _sha3(b"\x01", sibling, node) if at & 1 else _sha3(b"\x01", node, sibling)
+            at >>= 1
+        root = _sha3(b"\x02", len(peaks).to_bytes(4, "big"), *peaks)
+        return (node == peaks[peak_index] and root == _bytes32(proof["merkle_root"])
+                and root == _bytes32(anchored_root.strip().lower()))
+    except (AttributeError, KeyError, TypeError, ValueError, RecursionError):
+        return False
 
 
 def verify_content_id(data: bytes, content_id: str) -> bool:

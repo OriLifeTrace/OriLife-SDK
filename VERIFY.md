@@ -17,6 +17,7 @@ it is repeating its own testimony.
 | Has this record been altered since it was anchored? | Re-hash the record, compare with the number on chain | Nobody |
 | Is this image really the image in the record? | Re-hash the image bytes, compare with `sha256` in the record | Nobody |
 | Does this event belong to the anchored history? | Merkle audit path | Nobody |
+| Was this event part of a batch anchored in one transaction? | Batch proof, compared with the root and the leaf count on chain | Nobody |
 | Does the record accurately describe the real tree? | — | **Cannot be settled by cryptography** |
 
 The last row is the real boundary, and it is better said out loud than discovered later. A hash
@@ -80,6 +81,9 @@ records stay checkable after the system moves to a new algorithm.
 An individual's **event history** is anchored separately, under **label 1455**:
 `{"t": "OriLifeMerkle", "root": "<64 hex>", "n": <number of events>}` — one transaction standing
 for a whole chain of events. You will use `root` in [step 5](#step-5--check-an-event-belongs-to-the-anchored-history).
+
+Events anchored **in a batch** carry no metadata at all. Their root sits in the datum of an output;
+[step 6](#step-6--check-an-event-anchored-in-a-batch) says where to read it.
 
 Open the transaction on any Cardano explorer (`cexplorer.io`, `cardanoscan.io`) and read the
 metadata. Which network to open is in `provenance.anchor.network`, and
@@ -226,6 +230,85 @@ numbers (floats round-tripped through their shortest representation), so an even
 point values needs the same normalisation before you will match. Events chain by `prev_hash`, so
 altering an event in the middle of a history breaks every hash after it.
 
+### Step 6 — Check an event anchored in a batch
+
+Instead of one transaction per event, the server can gather many events from many owners, build one
+tree over them, and write a single root on chain. The owner of an event gets its proof from
+`GET /api/me/anchor-events/{event_id}/proof` (login required, owner only):
+
+```json
+{
+  "anchor_mode": "batch",
+  "rule": "mmr-sha3-256-salted",
+  "event": { "...": "..." },
+  "event_canonical": "<the exact text that was hashed>",
+  "record_hash": "<64 hex>",
+  "salt": "<64 hex>",
+  "leaf_hash": "<64 hex>",
+  "leaf_index": 5, "leaf_count": 7,
+  "peak_index": 1,
+  "path": [ {"direction": 1, "sibling": "<64 hex>"} ],
+  "peaks": [ "<64 hex>", "<64 hex>", "<64 hex>" ],
+  "merkle_root": "<64 hex>",
+  "root_tx": "<transaction hash>", "network": "...", "explorer_url": "..."
+}
+```
+
+While the batch is still waiting to be anchored the endpoint answers `409` with
+`anchor_proof.pending`; ask again later.
+
+**First, read two numbers off the chain.** Open `root_tx` on an explorer and look at the output that
+carries the anchor token and an **inline datum**. On the transactions sent so far it is output 0; go
+by the datum, not by the position. The datum is a map with integer keys:
+
+| Key | Meaning |
+|---|---|
+| `0` | the root, 32 bytes |
+| `3` | anchoring time, milliseconds since 1970 |
+| `5` | the number of leaves in the batch |
+
+You need `0` and `5`. Then:
+
+```python
+from orilife import verify
+verify.verify_anchor_proof(proof, root_from_chain, leaf_count_from_chain)   # True or False
+```
+
+```js
+import * as verify from '@orilife/sdk/verify';
+verify.verifyAnchorProof(proof, rootFromChain, leafCountFromChain);
+```
+
+> **Do not pass `proof["merkle_root"]` and `proof["leaf_count"]` back in.** That checks the proof
+> against itself, and anybody can build a proof that agrees with itself. The function takes the two
+> values as separate arguments so that they have to come from somewhere else.
+
+**By hand.** All hashes are SHA3-256, and `||` joins raw bytes, not hex text:
+
+1. `event_canonical` must be the canonical JSON (step 3) of `event`. This ties what you read to what
+   was hashed.
+2. `record_hash` = hash of `event_canonical` as UTF-8.
+3. `leaf_hash` = hash of `0x00 || salt || record_hash`.
+4. Write `leaf_count` in binary. Each `1` bit is one complete tree of that many leaves, tallest
+   first: 7 leaves are trees of 4, 2 and 1. Walk them to find the tree that `leaf_index` falls in. Its
+   number must equal `peak_index`, its height must equal the length of `path`, and there must be as
+   many `peaks` as there are trees.
+5. Fold `path` starting from `leaf_hash`, with the position inside that tree. At each level an odd
+   position means the sibling is on the left: `0x01 || sibling || node`. An even one means it is on the
+   right: `0x01 || node || sibling`. `direction` must be `1` for odd and `0` for even. Halve the
+   position, rounding down, and go up.
+6. The result must equal `peaks[peak_index]`.
+7. The root is the hash of `0x02 || number of peaks as 4 bytes, big-endian || all peaks in order`. It
+   must equal the value **on chain**, and `leaf_count` must equal the count **on chain**.
+
+The leaf count matters as much as the root. It fixes the shape of the tree, and the shape fixes which
+positions exist.
+
+**Keep the proof file private unless you mean to show the event.** The salt is what stops an outsider
+from guessing an event and checking the guess against its leaf hash. Whoever holds the proof holds
+both the salt and the event, so handing it over shows that one event, and nothing about the others in
+the batch.
+
 ---
 
 ## When a check fails
@@ -239,6 +322,7 @@ Failure is a diagnosis, not a verdict. Read it in this order:
 | Hash differs only for **old** records | You are hashing with `sha3-256` where the record calls for `blake2b` with a 32-byte output |
 | Hash differs by a **whole different value** every run | Your JSON library is reordering keys, adding a space after `:`, or escaping non-ASCII characters |
 | The audit path does not fold to the root | You started from a hex string instead of the record, or you swapped the meaning of `side` |
+| A batch proof fails although every field looks right | The root or the leaf count was read from a different transaction than `root_tx`, or `event` was edited after the proof was fetched |
 
 `summarize()` separates the first two cases for you through its `missing_fields` field. Any tool
 that merges them will produce false alarms, and false alarms in a verifier are worse than no
@@ -296,8 +380,8 @@ already out in the world.
 ## Test vectors
 
 `contract/vectors.json` is generated from the code running on the OriLife server: entity codes,
-a full record with its hash, and a legacy-era record with its legacy hash. Both the Python and the
-JavaScript implementations are checked against it.
+a full record with its hash, a legacy-era record with its legacy hash, and batch proofs of several
+shapes. Both the Python and the JavaScript implementations are checked against it.
 
 Two independent implementations agreeing on one set of vectors is far stronger evidence than one
 implementation grading its own homework: a bug has to appear identically in both languages to get

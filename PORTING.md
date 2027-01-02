@@ -44,7 +44,7 @@ You have a conforming implementation when both pass:
 
 | File | Checks | Needs a network |
 |---|---|---|
-| `contract/vectors.json` | the verifier: entity codes, canonical JSON, record hashes, old-record compatibility | no |
+| `contract/vectors.json` | the verifier: entity codes, canonical JSON, record hashes, old-record compatibility, batch proofs | no |
 | `contract/conformance.json` | the client: which path, which field name, which file field, how values are encoded | no |
 
 Neither needs a server, an account, or a photograph. If you can run JSON and assertions on your
@@ -123,6 +123,30 @@ verifier runs inside somebody else's loop; throwing there crashes their tool.
 Also implement `missing_fields()`: a **complete** record whose hash does not match (suspect
 tampering) and a record **missing fields** (far more often a truncated download) are two different
 situations and must not read the same.
+
+### 4.5 Batch proofs
+
+`verify_anchor_proof(proof, anchored_root, anchored_leaf_count)` follows the seven steps in
+[VERIFY.md, step 6](VERIFY.md#step-6--check-an-event-anchored-in-a-batch). Four places where a port
+goes wrong without any test of the ordinary cases noticing:
+
+- **Take the root and the leaf count as arguments, and say in your documentation that they come from
+  the chain.** A one-argument version only checks a proof against itself.
+- **Derive the side, the tree and the path length from the position.** Use `direction` and `peak_index`
+  only to compare. Folding by whatever `direction` says lets the proof choose its own position.
+- **Mind your integers.** JavaScript bit operators cut numbers to 32 bits. `vectors.json` has a proof
+  with a position above 2^32 for this reason. Refuse a count above 2^53 - 1, and refuse `true` where a
+  number belongs.
+- **Hash the bytes of `event_canonical`, and also compare it with `event`.** Hashing only your own
+  serialisation of `event` rejects proofs over number formatting; skipping the comparison lets somebody
+  display one event and prove another.
+
+Hex is exactly 64 lowercase characters inside the proof. The anchored root, which a person may have
+copied from an explorer, is trimmed and lowercased first. As in 4.4, junk gives **false**, never an
+exception.
+
+`anchor_proofs` in `contract/vectors.json` holds the cases: each has `proof`, `anchored_root` and
+`anchored_leaf_count`, and all of them must verify.
 
 ## 5. The client, stated completely
 

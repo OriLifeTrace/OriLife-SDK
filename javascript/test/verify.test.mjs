@@ -9,6 +9,7 @@
  * Run it with: node --test  (nothing to install)
  */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 
 import { blake2b, sha3_256 } from '../src/hash.js';
@@ -95,6 +96,97 @@ test('the summary separates a record missing fields from a record that was alter
   assert.equal(short.hashMatches, false);
 });
 
+function batchCase(name = 'leaf 5 of 7') {
+  const c = structuredClone(V.anchor_proofs.find((x) => x.name === name));
+  return [c.proof, c.anchored_root, c.anchored_leaf_count];
+}
+
+/** A proof for a batch of one, built here from the written rule. `claimed` is what is displayed. */
+function buildProof(event, claimed = event, text = verify.canonicalJson(event)) {
+  const h = (...parts) => createHash('sha3-256').update(Buffer.concat(parts)).digest();
+  const salt = Buffer.from(Array.from({ length: 32 }, (_, i) => i));
+  const record = h(Buffer.from(text, 'utf8'));
+  const leaf = h(Buffer.of(0), salt, record);
+  const root = h(Buffer.of(2, 0, 0, 0, 1), leaf).toString('hex');
+  return [{
+    rule: verify.ANCHOR_PROOF_RULE, event: claimed, event_canonical: text,
+    record_hash: record.toString('hex'), salt: salt.toString('hex'), leaf_hash: leaf.toString('hex'),
+    leaf_index: 0, leaf_count: 1, peak_index: 0, path: [], peaks: [leaf.toString('hex')], merkle_root: root,
+  }, root, 1];
+}
+
+test('batch proofs from the server verify', () => {
+  assert.ok(V.anchor_proofs.length >= 8);
+  for (const c of V.anchor_proofs) {
+    assert.equal(verify.verifyAnchorProof(c.proof, c.anchored_root, c.anchored_leaf_count), true, c.name);
+  }
+});
+
+test('a batch root copied from an explorer may be upper case or padded', () => {
+  const [proof, root, count] = batchCase();
+  assert.equal(verify.verifyAnchorProof(proof, `  ${root.toUpperCase()}\n`, count), true);
+});
+
+test('a batch proof is held against the chain, not against itself', () => {
+  const [proof, root, count] = batchCase();
+  assert.equal(verify.verifyAnchorProof(proof, V.anchor_proofs[0].anchored_root, count), false);
+  for (const wrong of [count - 1, count + 1, 0, String(count), null, undefined, true]) {
+    assert.equal(verify.verifyAnchorProof(proof, root, wrong), false, String(wrong));
+  }
+  for (const wrong of [null, undefined, '', root.slice(1), `${root}0`, 7]) {
+    assert.equal(verify.verifyAnchorProof(proof, wrong, count), false, String(wrong));
+  }
+});
+
+test('a batch proof breaks when any field is altered', () => {
+  const flip = (h) => (h[0] === '0' ? '1' : '0') + h.slice(1);
+  const broken = (label, change) => {
+    const [proof, root, count] = batchCase();
+    change(proof);
+    assert.equal(verify.verifyAnchorProof(proof, root, count), false, label);
+  };
+  for (const f of ['record_hash', 'salt', 'leaf_hash', 'merkle_root']) broken(f, (p) => { p[f] = flip(p[f]); });
+  for (const i of [0, 1, 2]) broken(`peaks[${i}]`, (p) => { p.peaks[i] = flip(p.peaks[i]); });
+  for (const [f, v] of [['rule', 'other'], ['leaf_index', 4], ['leaf_index', 7], ['leaf_index', -1],
+    ['leaf_index', 5.5], ['leaf_index', '5'], ['leaf_count', 6], ['peak_index', 0], ['peak_index', true],
+    ['path', []], ['path', null], ['peaks', 'x'], ['event', {}]]) broken(`${f}=${v}`, (p) => { p[f] = v; });
+  for (const [f, v] of [['sibling', '0'.repeat(64)], ['sibling', 'zz'], ['direction', 0],
+    ['direction', true]]) broken(`path[0].${f}=${v}`, (p) => { p.path[0][f] = v; });
+  broken('a longer path', (p) => { p.path.push(p.path[0]); });
+  for (const f of Object.keys(batchCase()[0])) {
+    if (f === 'anchor_mode' || f === 'event_id') continue; // labels, not evidence
+    broken(`without ${f}`, (p) => { delete p[f]; });
+  }
+});
+
+test('a batch proof ties the displayed event to the hashed text', () => {
+  const event = { kind: 'care', note: 'bón phân' };
+  assert.equal(verify.verifyAnchorProof(...buildProof(event)), true);
+  assert.equal(verify.verifyAnchorProof(...buildProof(event, { kind: 'harvest' })), false);
+  // A lone surrogate becomes U+FFFD in UTF-8, so two different texts would share one hash.
+  const broken = { note: '\ud800' };
+  assert.equal(verify.verifyAnchorProof(...buildProof(broken, broken, '{"note":"\ud800"}')), false);
+});
+
+test('a batch proof refuses a root built over the wrong shape', () => {
+  // Here the anchored root really is the hash of these peaks, so every hash agrees. Only the shape
+  // that the leaf count dictates is broken, which is what a dishonest batch builder would try.
+  const [short, root] = buildProof({ kind: 'care' }); // four leaves claimed, no path to climb
+  assert.equal(verify.verifyAnchorProof({ ...short, leaf_count: 4 }, root, 4), false);
+  const peaks = [short.leaf_hash, 'ab'.repeat(32)]; // one leaf claimed, two trees shown
+  const wide = createHash('sha3-256').update(Buffer.from(`0200000002${peaks.join('')}`, 'hex')).digest('hex');
+  assert.equal(verify.verifyAnchorProof({ ...short, peaks, merkle_root: wide }, wide, 1), false);
+});
+
+test('a junk batch proof returns false instead of throwing', () => {
+  const [proof] = batchCase();
+  const deep = '['.repeat(200000) + ']'.repeat(200000);
+  for (const junk of [null, undefined, [], 'x', 7, {}, { ...proof, event_canonical: deep },
+    { ...proof, event_canonical: '{' }, { ...proof, event_canonical: null }]) {
+    assert.equal(verify.verifyAnchorProof(junk, '0'.repeat(64), 7), false);
+  }
+});
+
 test('the verifier touches no network', () => {
   // The READ half must work offline — that is an operating condition, not a rare case. A buyer
   // standing in an orchard with a flickering signal still has to be able to check the label in hand.
@@ -105,6 +197,7 @@ test('the verifier touches no network', () => {
     assert.equal(verify.recordHash(V.record), V.record_hash_sha3_256);
     assert.equal(verify.verifyRecord(V.record, V.record_hash_sha3_256), true);
     assert.equal(verify.summarize(V.record, V.record_hash_sha3_256).hashMatches, true);
+    assert.equal(verify.verifyAnchorProof(...batchCase()), true);
   } finally {
     globalThis.fetch = realFetch;
   }
